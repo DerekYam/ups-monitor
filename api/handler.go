@@ -47,7 +47,7 @@ func (h *Handler) SetDB(db *sql.DB) {
 }
 
 func (h *Handler) GetDashboard() *DashboardResponse {
-	if h.poller == nil {
+	if h.poller == nil || h.db == nil {
 		return &DashboardResponse{Connected: false}
 	}
 
@@ -101,9 +101,15 @@ func (h *Handler) Connect(port string, baud int) error {
 	if h.db == nil {
 		db, err := repository.NewDB("ups_monitor.db")
 		if err != nil {
+			sp.Close()
 			return err
 		}
 		h.db = db
+	}
+
+	// Create fresh context if previous was canceled
+	if h.ctx.Err() != nil {
+		h.ctx, h.cancel = context.WithCancel(context.Background())
 	}
 
 	h.poller = service.NewPoller(sp, h.db, port)
