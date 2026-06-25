@@ -9,11 +9,11 @@
       <TopologyView :status="status" />
     </div>
 
-    <!-- Area C: Gauges + Status Lights -->
-    <div class="area-c">
-      <GaugeDashboard :status="status" />
-      <StatusIndicators :status="status" />
-    </div>
+    <!-- Area C: Digital Gauges -->
+    <DigitalGauges :status="status" />
+
+    <!-- Area D: Status Indicators -->
+    <StatusIndicators :status="status" />
 
     <!-- Connection panel (shown when not connected) -->
     <div v-if="!connected" class="connect-panel">
@@ -33,7 +33,7 @@ import type { UPSStatus } from '../types/ups'
 import RatedParams from '../components/RatedParams.vue'
 import UpsInfoPanel from '../components/UpsInfoPanel.vue'
 import TopologyView from '../components/TopologyView.vue'
-import GaugeDashboard from '../components/GaugeDashboard.vue'
+import DigitalGauges from '../components/DigitalGauges.vue'
 import StatusIndicators from '../components/StatusIndicators.vue'
 
 defineProps<{
