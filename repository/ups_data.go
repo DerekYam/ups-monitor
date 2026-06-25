@@ -54,14 +54,16 @@ func GetSnapshots(db *sql.DB, since time.Time) ([]protocol.UPSStatus, error) {
 	for rows.Next() {
 		var s protocol.UPSStatus
 		var uf, bl, ba, uf2, tip, sa, bo, ic int
-		rows.Scan(&s.Timestamp, &s.InputVoltage, &s.OutputVoltage, &s.OutputPower,
+		if err := rows.Scan(&s.Timestamp, &s.InputVoltage, &s.OutputVoltage, &s.OutputPower,
 			&s.LoadPercent, &s.InputFreq, &s.BatteryVoltage, &s.Temperature, &s.Capacity,
 			&uf, &bl, &ba, &uf2, &tip, &sa, &bo,
 			&s.LineStatus, &s.BatteryStatus, &ic,
 			&s.Manufacturer, &s.Model, &s.Version,
 			&s.RatedVoltage, &s.RatedFrequency,
 			&s.RatedBattVoltage, &s.RatedCurrent, &s.RatedPowerVA,
-		)
+		); err != nil {
+			return nil, err
+		}
 		s.UtilityFail = uf != 0
 		s.BatteryLow = bl != 0
 		s.BypassActive = ba != 0
@@ -72,7 +74,10 @@ func GetSnapshots(db *sql.DB, since time.Time) ([]protocol.UPSStatus, error) {
 		s.IsCharging = ic != 0
 		results = append(results, s)
 	}
-	return results, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return results, nil
 }
 
 func CleanOldData(db *sql.DB) error {

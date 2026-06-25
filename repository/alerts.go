@@ -25,6 +25,9 @@ func InsertAlert(db *sql.DB, level, code, message string) (int64, error) {
 		// Already exists, skip
 		return existingID, nil
 	}
+	if err != sql.ErrNoRows {
+		return 0, err
+	}
 
 	result, err := db.Exec(
 		`INSERT INTO alert_events (timestamp, level, code, message) VALUES (datetime('now'), ?, ?, ?)`,
@@ -45,17 +48,34 @@ func ResolveAlert(db *sql.DB, code string) error {
 }
 
 func GetAlerts(db *sql.DB, level string, page, pageSize int) ([]AlertEvent, int, error) {
+	if page < 1 {
+		page = 1
+	}
+	if pageSize < 1 {
+		pageSize = 50
+	}
+
 	var query string
 	var total int
-	args := []interface{}{pageSize, (page - 1) * pageSize}
+	offset := (page - 1) * pageSize
 
 	if level == "" || level == "all" {
-		db.QueryRow(`SELECT COUNT(*) FROM alert_events`).Scan(&total)
+		err := db.QueryRow(`SELECT COUNT(*) FROM alert_events`).Scan(&total)
+		if err != nil {
+			return nil, 0, err
+		}
 		query = `SELECT id, timestamp, level, code, message, resolved FROM alert_events ORDER BY timestamp DESC LIMIT ? OFFSET ?`
 	} else {
-		db.QueryRow(`SELECT COUNT(*) FROM alert_events WHERE level = ?`, level).Scan(&total)
+		err := db.QueryRow(`SELECT COUNT(*) FROM alert_events WHERE level = ?`, level).Scan(&total)
+		if err != nil {
+			return nil, 0, err
+		}
 		query = `SELECT id, timestamp, level, code, message, resolved FROM alert_events WHERE level = ? ORDER BY timestamp DESC LIMIT ? OFFSET ?`
-		args = []interface{}{level, pageSize, (page - 1) * pageSize}
+	}
+
+	args := []interface{}{pageSize, offset}
+	if level != "" && level != "all" {
+		args = []interface{}{level, pageSize, offset}
 	}
 
 	rows, err := db.Query(query, args...)
@@ -68,11 +88,16 @@ func GetAlerts(db *sql.DB, level string, page, pageSize int) ([]AlertEvent, int,
 	for rows.Next() {
 		var a AlertEvent
 		var resolved int
-		rows.Scan(&a.ID, &a.Timestamp, &a.Level, &a.Code, &a.Message, &resolved)
+		if err := rows.Scan(&a.ID, &a.Timestamp, &a.Level, &a.Code, &a.Message, &resolved); err != nil {
+			return nil, 0, err
+		}
 		a.Resolved = resolved != 0
 		alerts = append(alerts, a)
 	}
-	return alerts, total, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, 0, err
+	}
+	return alerts, total, nil
 }
 
 func GetActiveAlerts(db *sql.DB) ([]AlertEvent, error) {
@@ -88,11 +113,16 @@ func GetActiveAlerts(db *sql.DB) ([]AlertEvent, error) {
 	for rows.Next() {
 		var a AlertEvent
 		var resolved int
-		rows.Scan(&a.ID, &a.Timestamp, &a.Level, &a.Code, &a.Message, &resolved)
+		if err := rows.Scan(&a.ID, &a.Timestamp, &a.Level, &a.Code, &a.Message, &resolved); err != nil {
+			return nil, err
+		}
 		a.Resolved = resolved != 0
 		alerts = append(alerts, a)
 	}
-	return alerts, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return alerts, nil
 }
 
 func GetRecentAlerts(db *sql.DB, limit int) ([]AlertEvent, error) {
@@ -109,9 +139,14 @@ func GetRecentAlerts(db *sql.DB, limit int) ([]AlertEvent, error) {
 	for rows.Next() {
 		var a AlertEvent
 		var resolved int
-		rows.Scan(&a.ID, &a.Timestamp, &a.Level, &a.Code, &a.Message, &resolved)
+		if err := rows.Scan(&a.ID, &a.Timestamp, &a.Level, &a.Code, &a.Message, &resolved); err != nil {
+			return nil, err
+		}
 		a.Resolved = resolved != 0
 		alerts = append(alerts, a)
 	}
-	return alerts, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return alerts, nil
 }
