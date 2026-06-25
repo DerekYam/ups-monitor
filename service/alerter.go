@@ -12,7 +12,7 @@ import (
 
 type Alerter struct {
 	db           *sql.DB
-	lastAlertMap map[string]bool // code → currently active
+	lastAlertMap map[string]bool // code -> currently active
 }
 
 func NewAlerter(db *sql.DB) *Alerter {
@@ -25,7 +25,7 @@ func NewAlerter(db *sql.DB) *Alerter {
 func (a *Alerter) Evaluate(s *protocol.UPSStatus, connected bool, consecutiveFails int) {
 	if !connected {
 		if consecutiveFails >= 3 {
-			a.raise("critical", "COMM_LOST", "UPS communication lost — 3 consecutive failures")
+			a.raise("critical", "COMM_LOST", "UPS communication lost - 3 consecutive failures")
 		}
 		return
 	}
@@ -35,7 +35,7 @@ func (a *Alerter) Evaluate(s *protocol.UPSStatus, connected bool, consecutiveFai
 	}
 
 	if s.UtilityFail {
-		a.raise("warning", "ON_BATTERY", "Utility power lost — running on battery")
+		a.raise("warning", "ON_BATTERY", "Utility power lost - running on battery")
 	} else {
 		if a.lastAlertMap["ON_BATTERY"] {
 			a.clear("ON_BATTERY", "Utility power restored")
@@ -59,8 +59,14 @@ func (a *Alerter) Evaluate(s *protocol.UPSStatus, connected bool, consecutiveFai
 	}
 
 	if s.Capacity < 15 {
+		if a.lastAlertMap["LOW_CAPACITY"] {
+			a.clear("LOW_CAPACITY", "Battery capacity recovered from low level")
+		}
 		a.raise("critical", "CRITICAL_CAPACITY", fmt.Sprintf("Battery capacity critically low: %.1f%%", s.Capacity))
 	} else if s.Capacity < 30 {
+		if a.lastAlertMap["CRITICAL_CAPACITY"] {
+			a.clear("CRITICAL_CAPACITY", "Battery capacity recovered above critical level")
+		}
 		a.raise("warning", "LOW_CAPACITY", fmt.Sprintf("Battery capacity low: %.1f%%", s.Capacity))
 	} else {
 		if a.lastAlertMap["LOW_CAPACITY"] {

@@ -82,6 +82,10 @@ func GetSnapshots(db *sql.DB, since time.Time) ([]protocol.UPSStatus, error) {
 
 func CleanOldData(db *sql.DB) error {
 	_, err := db.Exec(`DELETE FROM ups_snapshots WHERE timestamp < datetime('now', '-7 days')`)
+	if err != nil {
+		return err
+	}
+	_, err = db.Exec(`DELETE FROM alert_events WHERE timestamp < datetime('now', '-7 days')`)
 	return err
 }
 

@@ -64,12 +64,18 @@ func (h *Handler) GetDashboard() *DashboardResponse {
 }
 
 func (h *Handler) GetHistory(hours int) []protocol.UPSStatus {
+	if h.db == nil {
+		return nil
+	}
 	since := time.Now().Add(-time.Duration(hours) * time.Hour)
 	snapshots, _ := repository.GetSnapshots(h.db, since)
 	return snapshots
 }
 
 func (h *Handler) GetAlerts(level string, page, pageSize int) *AlertPage {
+	if h.db == nil {
+		return &AlertPage{Page: page, PageSize: pageSize}
+	}
 	alerts, total, _ := repository.GetAlerts(h.db, level, page, pageSize)
 	return &AlertPage{
 		Alerts:   alerts,
