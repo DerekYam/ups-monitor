@@ -1,67 +1,78 @@
 <template>
   <div class="monitoring-page">
-    <!-- Area A: Rated Parameters -->
-    <RatedParams :status="status" />
-
-    <!-- Area B: UPS Info + Topology -->
-    <div class="area-b">
-      <UpsInfoPanel :status="status" />
-      <TopologyView :status="status" />
+    <!-- Upper half: Topology + Info side by side -->
+    <div class="upper-half">
+      <div class="topo-area">
+        <TopologyView :status="status" />
+      </div>
+      <div class="info-area">
+        <UpsInfoPanel :status="status" />
+      </div>
     </div>
 
-    <!-- Area C: Digital Gauges -->
+    <!-- Event Log -->
+    <EventLog :events="recentEvents" />
+
+    <!-- Metering Grid -->
     <DigitalGauges :status="status" />
 
-    <!-- Area D: Status Indicators -->
-    <StatusIndicators :status="status" />
-
-    <!-- Connection panel (shown when not connected) -->
-    <div v-if="!connected" class="connect-panel">
-      <h2>Connect to UPS</h2>
-      <select v-model="selectedPort">
-        <option value="">Select serial port...</option>
-        <option v-for="p in ports" :key="p" :value="p">{{ p }}</option>
-      </select>
-      <button @click="onConnect" :disabled="!selectedPort">Connect</button>
-    </div>
+    <!-- Control bar: Status Indicators + Connect -->
+    <StatusIndicators
+      :status="status"
+      :connected="connected"
+      :ports="ports"
+      @connect="onConnect"
+      @disconnect="onDisconnect"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import type { UPSStatus } from '../types/ups'
-import RatedParams from '../components/RatedParams.vue'
-import UpsInfoPanel from '../components/UpsInfoPanel.vue'
+import type { UPSStatus, AlertEvent } from '../types/ups'
 import TopologyView from '../components/TopologyView.vue'
+import UpsInfoPanel from '../components/UpsInfoPanel.vue'
+import EventLog from '../components/EventLog.vue'
 import DigitalGauges from '../components/DigitalGauges.vue'
 import StatusIndicators from '../components/StatusIndicators.vue'
 
 defineProps<{
   status: UPSStatus | null
-  activeAlerts?: unknown[]
+  activeAlerts?: AlertEvent[]
+  recentEvents: AlertEvent[]
   connected: boolean
   portName?: string
   ports: string[]
 }>()
-const emit = defineEmits(['connect', 'disconnect'])
-const selectedPort = ref('')
+const emit = defineEmits<{
+  (e: 'connect', payload: { port: string; baud: number }): void
+  (e: 'disconnect'): void
+}>()
 
-function onConnect() {
-  emit('connect', { port: selectedPort.value, baud: 2400 })
+function onConnect(p: { port: string; baud: number }) {
+  emit('connect', p)
+}
+function onDisconnect() {
+  emit('disconnect')
 }
 </script>
 
 <style scoped>
-.monitoring-page { display: flex; flex-direction: column; gap: 16px; }
-.area-b { display: flex; gap: 16px; }
-.area-b > * { flex: 1; }
-.connect-panel {
-  background: #1a2a3a; border: 1px solid #2a3a4a; border-radius: 8px;
-  padding: 24px; text-align: center;
+.monitoring-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.connect-panel select, .connect-panel button {
-  margin: 8px; padding: 8px 16px;
-  background: #152535; color: #e0e0e0; border: 1px solid #2a3a4a; border-radius: 4px;
+.upper-half {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
 }
-.connect-panel button:not(:disabled) { background: #1565c0; cursor: pointer; }
+.topo-area {
+  flex: 1.5;
+  min-width: 0;
+}
+.info-area {
+  flex: 1;
+  min-width: 0;
+}
 </style>

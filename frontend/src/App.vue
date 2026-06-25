@@ -7,6 +7,7 @@
         <router-view
           :status="status"
           :activeAlerts="activeAlerts"
+          :recentEvents="recentEvents"
           :connected="connected"
           :portName="portName"
           :ports="ports"

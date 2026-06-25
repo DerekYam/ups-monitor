@@ -1,11 +1,11 @@
 <template>
-  <div class="digital-gauges">
-    <div class="gauge-card" v-for="g in gauges" :key="g.label">
-      <div class="accent-bar" :style="{ background: g.color }"></div>
-      <div class="card-body">
-        <div class="gauge-label">{{ g.label }}</div>
-        <div class="gauge-value" :style="{ color: g.color }">{{ g.value }}</div>
-        <div class="gauge-unit">{{ g.unit }}</div>
+  <div class="metering-grid">
+    <div class="meter-card" v-for="g in gauges" :key="g.label">
+      <div class="meter-accent" :style="{ background: g.color }"></div>
+      <div class="meter-body">
+        <div class="meter-label">{{ g.label }}</div>
+        <div class="meter-value" :style="{ color: g.color, textShadow: `0 0 10px ${g.color}40` }">{{ g.value }}</div>
+        <div class="meter-unit">{{ g.unit }}</div>
       </div>
     </div>
   </div>
@@ -17,23 +17,23 @@ import type { UPSStatus } from '../types/ups'
 
 const props = defineProps<{ status: UPSStatus | null }>()
 
-interface GaugeData {
+interface MeterData {
   label: string
   value: string
   unit: string
   color: string
 }
 
-const gauges = computed<GaugeData[]>(() => {
+const gauges = computed<MeterData[]>(() => {
   const s = props.status
   if (!s) return []
   return [
-    { label: 'Input Voltage',  value: fmt(s.inputVoltage),   unit: 'V',  color: '#42a5f5' },
-    { label: 'Output Voltage', value: fmt(s.outputVoltage),  unit: 'V',  color: '#7e57c2' },
-    { label: 'Input Frequency',value: fmt1(s.inputFreq),     unit: 'Hz', color: '#26c6da' },
-    { label: 'Temperature',    value: fmt1(s.temperature),   unit: '°C', color: '#ef5350' },
-    { label: 'Load %',         value: fmt0(s.loadPercent),   unit: '%',  color: '#ffa726' },
-    { label: 'Battery',        value: fmt0(s.capacity),      unit: '%',  color: '#66bb6a' },
+    { label: 'Input Voltage',  value: fmt1(s.inputVoltage),  unit: 'V',  color: '#39FF14' },
+    { label: 'Output Voltage', value: fmt1(s.outputVoltage), unit: 'V',  color: '#00BFFF' },
+    { label: 'Input Frequency',value: fmt1(s.inputFreq),    unit: 'Hz', color: '#39FF14' },
+    { label: 'Temperature',    value: fmt1(s.temperature),  unit: '°C', color: '#FFA500' },
+    { label: 'Load',           value: fmt0(s.loadPercent),  unit: '%',  color: '#FFA500' },
+    { label: 'Battery',        value: fmt0(s.capacity),     unit: '%',  color: '#39FF14' },
   ]
 })
 
@@ -43,52 +43,50 @@ function fmt0(v: number): string {
 function fmt1(v: number): string {
   return v != null ? v.toFixed(1) : '--'
 }
-function fmt(v: number): string {
-  return v != null ? Math.round(v).toString() : '--'
-}
 </script>
 
 <style scoped>
-.digital-gauges {
+.metering-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
-.gauge-card {
-  background: #1a2a3a;
-  border: 1px solid #2a3a4a;
-  border-radius: 8px;
+.meter-card {
+  background: #0D1117;
+  border: 1px solid #1a2a3a;
+  border-radius: 6px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
   transition: border-color 0.3s;
 }
-.gauge-card:hover {
-  border-color: #3a4a5a;
+.meter-card:hover {
+  border-color: #2a3a4a;
 }
-.accent-bar {
-  height: 4px;
+.meter-accent {
+  height: 3px;
   width: 100%;
 }
-.card-body {
-  padding: 14px 12px 12px;
+.meter-body {
+  padding: 12px 8px 10px;
   text-align: center;
 }
-.gauge-label {
+.meter-label {
   font-size: 10px;
-  color: #667788;
+  color: #556677;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 6px;
 }
-.gauge-value {
-  font-size: 26px;
+.meter-value {
+  font-size: 24px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
+  font-family: 'Consolas', 'Courier New', monospace;
 }
-.gauge-unit {
-  font-size: 12px;
-  color: #556677;
-  margin-top: 4px;
+.meter-unit {
+  font-size: 11px;
+  color: #445566;
+  margin-top: 3px;
 }
 </style>

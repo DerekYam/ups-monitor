@@ -1,223 +1,286 @@
 <template>
   <div class="topology">
-    <h3>Power Topology</h3>
-    <svg viewBox="0 0 420 300" class="topo-svg">
+    <svg :viewBox="`0 0 ${svgW} ${svgH}`" class="topo-svg">
       <defs>
         <!-- Arrow markers -->
-        <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#4caf50" />
+        <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#39FF14" />
         </marker>
-        <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff9800" />
+        <marker id="arr-dim-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#1a3a1a" />
         </marker>
-        <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#2196f3" />
+        <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#FFA500" />
         </marker>
-        <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#444" />
+        <marker id="arr-dim-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#3a2a00" />
         </marker>
-        <marker id="arrow-dim-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#1a5a1a" />
+        <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#00BFFF" />
         </marker>
-        <marker id="arrow-dim-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#5a3a00" />
+        <marker id="arr-dim-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0a2a3a" />
         </marker>
-        <marker id="arrow-dim-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#1a2a5a" />
+        <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff1744" />
         </marker>
 
         <!-- Glow filters -->
-        <filter id="glow-green" x="-20%" y="-20%" width="140%" height="140%">
+        <filter id="glow-green" x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation="3" result="blur" />
           <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
-        <filter id="glow-orange" x="-20%" y="-20%" width="140%" height="140%">
+        <filter id="glow-cyan" x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation="3" result="blur" />
           <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
-        <filter id="glow-blue" x="-20%" y="-20%" width="140%" height="140%">
+        <filter id="glow-orange" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.5" result="blur" />
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="glow-blue" x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation="3" result="blur" />
           <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
 
-        <!-- Box shadows -->
+        <!-- Box shadow -->
         <filter id="box-shadow">
-          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.5" />
+          <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity="0.6" />
         </filter>
 
-        <!-- Grid pattern background for industrial feel -->
-        <pattern id="grid-pattern" width="20" height="20" patternUnits="userSpaceOnUse">
-          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#0d1a24" stroke-width="0.5" />
+        <!-- Grid background -->
+        <pattern id="grid-pat" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#0d1a24" stroke-width="0.5" />
         </pattern>
-
-        <!-- Box gradients -->
-        <linearGradient id="grad-grid" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#1a3a1a" />
-          <stop offset="100%" stop-color="#0d1f0d" />
-        </linearGradient>
-        <linearGradient id="grad-bypass" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#1a2a3a" />
-          <stop offset="100%" stop-color="#0d1a24" />
-        </linearGradient>
-        <linearGradient id="grad-battery" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#1a2a1a" />
-          <stop offset="100%" stop-color="#0d1f0d" />
-        </linearGradient>
-        <linearGradient id="grad-inverter" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#1a2a3a" />
-          <stop offset="100%" stop-color="#0d1a24" />
-        </linearGradient>
-        <linearGradient id="grad-output" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#1a1a1a" />
-          <stop offset="100%" stop-color="#0d0d0d" />
-        </linearGradient>
       </defs>
 
       <!-- Background -->
-      <rect width="420" height="300" fill="url(#grid-pattern)" rx="6" />
+      <rect x="0" y="0" :width="svgW" :height="svgH" fill="url(#grid-pat)" rx="6" />
 
-      <!-- ===== CONNECTION PATHS ===== -->
+      <!-- ============================================ -->
+      <!-- TOP RATED INFO BAR -->
+      <!-- ============================================ -->
+      <g font-family="'Segoe UI',sans-serif">
+        <rect x="12" y="10" width="245" height="34" rx="4" fill="#0D1117" stroke="#1a3a1a" stroke-width="1" />
+        <text x="20" y="24" font-size="10" fill="#556677">Rated Voltage</text>
+        <text x="20" y="38" font-size="14" fill="#00BFFF" font-weight="600">{{ fmtRated(status?.ratedVoltage) }} Vac</text>
 
-      <!-- Grid -> Inverter main path -->
-      <path d="M 115 55 Q 180 55 220 55 Q 260 55 260 105" :class="['power-path', gridToInvCls]" fill="none"
-        :marker-end="'url(#arrow-' + gridToInvArrow + ')'" />
+        <rect x="270" y="10" width="245" height="34" rx="4" fill="#0D1117" stroke="#1a3a1a" stroke-width="1" />
+        <text x="278" y="24" font-size="10" fill="#556677">Rated Frequency</text>
+        <text x="278" y="38" font-size="14" fill="#00BFFF" font-weight="600">{{ fmtRated(status?.ratedFrequency) }} Hz</text>
 
-      <!-- Grid -> Bypass -->
-      <path d="M 115 55 L 170 55" :class="['power-path', gridToBypCls]" fill="none"
-        :marker-end="'url(#arrow-' + gridToBypArrow + ')'" />
-
-      <!-- Inverter -> Output -->
-      <path d="M 290 175 Q 290 220 330 220 Q 370 220 370 250" :class="['power-path', invToOutCls]" fill="none"
-        :marker-end="'url(#arrow-' + invToOutArrow + ')'" />
-
-      <!-- Battery -> Inverter -->
-      <path d="M 85 190 Q 85 130 180 130 L 260 130" :class="['power-path', battToInvCls]" fill="none"
-        :marker-end="'url(#arrow-' + battToInvArrow + ')'" />
-
-      <!-- Bypass -> Output -->
-      <path d="M 200 85 L 200 250 Q 200 250 340 250" :class="['power-path', bypToOutCls]" fill="none" stroke-dasharray="6 4"
-        :marker-end="'url(#arrow-' + bypToOutArrow + ')'" />
-
-      <!-- ===== ANIMATED ENERGY PARTICLES ===== -->
-
-      <!-- AC mode: Grid -> Inverter particles -->
-      <g v-if="mode === 'ac'">
-        <circle r="4" fill="#4caf50" filter="url(#glow-green)">
-          <animateMotion dur="1.2s" repeatCount="indefinite" path="M 115 55 Q 180 55 220 55 Q 260 55 260 105" />
-        </circle>
-        <circle r="3" fill="#69f0ae" filter="url(#glow-green)">
-          <animateMotion dur="1.2s" repeatCount="indefinite" begin="0.3s" path="M 115 55 Q 180 55 220 55 Q 260 55 260 105" />
-        </circle>
-        <circle r="3" fill="#4caf50" filter="url(#glow-green)">
-          <animateMotion dur="1.2s" repeatCount="indefinite" begin="0.6s" path="M 115 55 Q 180 55 220 55 Q 260 55 260 105" />
-        </circle>
-        <circle r="2" fill="#a5d6a7" filter="url(#glow-green)">
-          <animateMotion dur="1.2s" repeatCount="indefinite" begin="0.9s" path="M 115 55 Q 180 55 220 55 Q 260 55 260 105" />
-        </circle>
-
-        <!-- Inverter -> Output particles -->
-        <circle r="4" fill="#4caf50" filter="url(#glow-green)">
-          <animateMotion dur="1s" repeatCount="indefinite" path="M 290 175 Q 290 220 330 220 Q 370 220 370 250" />
-        </circle>
-        <circle r="3" fill="#69f0ae" filter="url(#glow-green)">
-          <animateMotion dur="1s" repeatCount="indefinite" begin="0.25s" path="M 290 175 Q 290 220 330 220 Q 370 220 370 250" />
-        </circle>
-        <circle r="3" fill="#4caf50" filter="url(#glow-green)">
-          <animateMotion dur="1s" repeatCount="indefinite" begin="0.5s" path="M 290 175 Q 290 220 330 220 Q 370 220 370 250" />
-        </circle>
-        <circle r="2" fill="#a5d6a7" filter="url(#glow-green)">
-          <animateMotion dur="1s" repeatCount="indefinite" begin="0.75s" path="M 290 175 Q 290 220 330 220 Q 370 220 370 250" />
-        </circle>
+        <rect x="528" y="10" width="245" height="34" rx="4" fill="#0D1117" stroke="#1a3a1a" stroke-width="1" />
+        <text x="536" y="24" font-size="10" fill="#556677">Battery Voltage Rating</text>
+        <text x="536" y="38" font-size="14" fill="#00BFFF" font-weight="600">{{ fmtRated(status?.ratedBattVoltage) }} Vdc</text>
       </g>
 
-      <!-- Battery mode particles -->
-      <g v-if="mode === 'battery'">
-        <circle r="4" fill="#ff9800" filter="url(#glow-orange)">
-          <animateMotion dur="1.5s" repeatCount="indefinite" path="M 85 190 Q 85 130 180 130 L 260 130" />
-        </circle>
-        <circle r="3" fill="#ffb74d" filter="url(#glow-orange)">
-          <animateMotion dur="1.5s" repeatCount="indefinite" begin="0.4s" path="M 85 190 Q 85 130 180 130 L 260 130" />
-        </circle>
-        <circle r="3" fill="#ff9800" filter="url(#glow-orange)">
-          <animateMotion dur="1.5s" repeatCount="indefinite" begin="0.8s" path="M 85 190 Q 85 130 180 130 L 260 130" />
-        </circle>
+      <!-- ============================================ -->
+      <!-- BYPASS OVERHEAD LINE -->
+      <!-- ============================================ -->
+      <path d="M 55 82 L 55 60 L 501 60 L 501 82" fill="none"
+        :class="mode === 'bypass' ? 'path-bypass' : 'path-dim'"
+        stroke-dasharray="6 3"
+        :marker-end="mode === 'bypass' ? 'url(#arr-blue)' : 'url(#arr-dim-blue)'" />
 
-        <circle r="4" fill="#ff9800" filter="url(#glow-orange)">
-          <animateMotion dur="1s" repeatCount="indefinite" path="M 290 175 Q 290 220 330 220 Q 370 220 370 250" />
-        </circle>
-        <circle r="3" fill="#ffb74d" filter="url(#glow-orange)">
-          <animateMotion dur="1s" repeatCount="indefinite" begin="0.3s" path="M 290 175 Q 290 220 330 220 Q 370 220 370 250" />
-        </circle>
-        <circle r="2" fill="#ffe0b2" filter="url(#glow-orange)">
-          <animateMotion dur="1s" repeatCount="indefinite" begin="0.6s" path="M 290 175 Q 290 220 330 220 Q 370 220 370 250" />
-        </circle>
-      </g>
+      <text x="278" y="57" text-anchor="middle" font-size="8" :fill="mode === 'bypass' ? '#00BFFF' : '#333'"
+        font-family="'Segoe UI',sans-serif">BYPASS</text>
 
-      <!-- Bypass mode particles -->
+      <!-- Bypass blue particles -->
       <g v-if="mode === 'bypass'">
-        <circle r="4" fill="#2196f3" filter="url(#glow-blue)">
-          <animateMotion dur="1.2s" repeatCount="indefinite" path="M 115 55 L 170 55" />
+        <circle r="3" fill="#00BFFF" filter="url(#glow-blue)">
+          <animateMotion dur="1.5s" repeatCount="indefinite" path="M 55 60 L 501 60" />
         </circle>
-        <circle r="3" fill="#64b5f6" filter="url(#glow-blue)">
-          <animateMotion dur="1.2s" repeatCount="indefinite" begin="0.4s" path="M 115 55 L 170 55" />
-        </circle>
-        <circle r="3" fill="#2196f3" filter="url(#glow-blue)">
-          <animateMotion dur="1.2s" repeatCount="indefinite" begin="0.8s" path="M 115 55 L 170 55" />
-        </circle>
-
-        <circle r="4" fill="#2196f3" filter="url(#glow-blue)">
-          <animateMotion dur="1.5s" repeatCount="indefinite" path="M 200 85 L 200 250 Q 200 250 340 250" />
-        </circle>
-        <circle r="3" fill="#64b5f6" filter="url(#glow-blue)">
-          <animateMotion dur="1.5s" repeatCount="indefinite" begin="0.5s" path="M 200 85 L 200 250 Q 200 250 340 250" />
+        <circle r="2" fill="#00BFFF" filter="url(#glow-blue)">
+          <animateMotion dur="1.5s" repeatCount="indefinite" begin="0.5s" path="M 55 60 L 501 60" />
         </circle>
       </g>
 
-      <!-- ===== BOXES ===== -->
+      <!-- ============================================ -->
+      <!-- MAIN CONNECTION PATHS -->
+      <!-- ============================================ -->
 
-      <!-- Grid -->
-      <g filter="url(#box-shadow)">
-        <rect x="30" y="30" width="86" height="50" rx="6" fill="url(#grad-grid)" stroke="#4caf50" stroke-width="2" />
-        <rect x="32" y="32" width="82" height="46" rx="4" fill="none" stroke="rgba(255,255,255,0.05)" />
-        <text x="73" y="58" text-anchor="middle" fill="#4caf50" font-size="12" font-weight="bold">Grid</text>
-        <text x="73" y="72" text-anchor="middle" :fill="gridActive ? '#4caf50' : '#555'" font-size="8">{{ gridActive ? 'Online' : 'Offline' }}</text>
+      <!-- AC In → Rectifier -->
+      <path d="M 95 105 L 125 105" fill="none" :class="isActive ? 'path-green' : 'path-dim'"
+        :marker-end="isActive ? 'url(#arr-green)' : 'url(#arr-dim-green)'" />
+
+      <!-- Rectifier → Booster -->
+      <path d="M 207 105 L 237 105" fill="none" :class="isActive ? 'path-green' : 'path-dim'"
+        :marker-end="isActive ? 'url(#arr-green)' : 'url(#arr-dim-green)'" />
+
+      <!-- Booster → Buck -->
+      <path d="M 319 105 L 349 105" fill="none" :class="isActive ? 'path-green' : 'path-dim'"
+        :marker-end="isActive ? 'url(#arr-green)' : 'url(#arr-dim-green)'" />
+
+      <!-- Buck → AC Out -->
+      <path d="M 431 105 L 461 105" fill="none" :class="isActive ? 'path-green' : 'path-dim'"
+        :marker-end="isActive ? 'url(#arr-green)' : 'url(#arr-dim-green)'" />
+
+      <!-- AC Out → Load -->
+      <path d="M 501 128 L 501 210 L 616 210 L 616 285" fill="none" :class="isActive ? 'path-green' : 'path-dim'"
+        :marker-end="isActive ? 'url(#arr-green)' : 'url(#arr-dim-green)'" />
+
+      <!-- Battery → Buck -->
+      <path d="M 295 260 L 295 200 L 390 200 L 390 130" fill="none"
+        :class="mode === 'battery' ? 'path-orange' : 'path-dim'"
+        :marker-end="mode === 'battery' ? 'url(#arr-orange)' : 'url(#arr-dim-orange)'" />
+
+      <!-- ============================================ -->
+      <!-- ANIMATED PARTICLES (AC MODE) -->
+      <!-- ============================================ -->
+      <g v-if="isActive && mode !== 'bypass'">
+        <circle r="3.5" fill="#39FF14" filter="url(#glow-green)">
+          <animateMotion dur="1.2s" repeatCount="indefinite" path="M 95 105 L 125 105 L 207 105 L 237 105 L 319 105 L 349 105 L 431 105 L 461 105" />
+        </circle>
+        <circle r="2.5" fill="#39FF14" filter="url(#glow-green)">
+          <animateMotion dur="1.2s" repeatCount="indefinite" begin="0.4s" path="M 95 105 L 125 105 L 207 105 L 237 105 L 319 105 L 349 105 L 431 105 L 461 105" />
+        </circle>
+        <circle r="2" fill="#69f0ae" filter="url(#glow-green)">
+          <animateMotion dur="1.2s" repeatCount="indefinite" begin="0.8s" path="M 95 105 L 125 105 L 207 105 L 237 105 L 319 105 L 349 105 L 431 105 L 461 105" />
+        </circle>
+
+        <!-- AC Out → Load particles -->
+        <circle r="3" fill="#39FF14" filter="url(#glow-green)">
+          <animateMotion dur="1.5s" repeatCount="indefinite" path="M 501 128 L 501 210 L 616 210 L 616 285" />
+        </circle>
+        <circle r="2" fill="#69f0ae" filter="url(#glow-green)">
+          <animateMotion dur="1.5s" repeatCount="indefinite" begin="0.5s" path="M 501 128 L 501 210 L 616 210 L 616 285" />
+        </circle>
+        <circle r="2" fill="#39FF14" filter="url(#glow-green)">
+          <animateMotion dur="1.5s" repeatCount="indefinite" begin="1.0s" path="M 501 128 L 501 210 L 616 210 L 616 285" />
+        </circle>
       </g>
 
-      <!-- Bypass -->
-      <g filter="url(#box-shadow)">
-        <rect x="170" y="30" width="72" height="50" rx="6" fill="url(#grad-bypass)" stroke="#2196f3" stroke-width="2" />
-        <rect x="172" y="32" width="68" height="46" rx="4" fill="none" stroke="rgba(255,255,255,0.05)" />
-        <text x="206" y="58" text-anchor="middle" fill="#2196f3" font-size="12" font-weight="bold">Bypass</text>
-        <text x="206" y="72" text-anchor="middle" :fill="mode === 'bypass' ? '#2196f3' : '#555'" font-size="8">{{ mode === 'bypass' ? 'Active' : 'Standby' }}</text>
+      <!-- ============================================ -->
+      <!-- ANIMATED PARTICLES (BATTERY MODE) -->
+      <!-- ============================================ -->
+      <g v-if="mode === 'battery'">
+        <circle r="3.5" fill="#FFA500" filter="url(#glow-orange)">
+          <animateMotion dur="1.8s" repeatCount="indefinite" path="M 295 260 L 295 200 L 390 200 L 390 130" />
+        </circle>
+        <circle r="2.5" fill="#FFA500" filter="url(#glow-orange)">
+          <animateMotion dur="1.8s" repeatCount="indefinite" begin="0.6s" path="M 295 260 L 295 200 L 390 200 L 390 130" />
+        </circle>
+        <circle r="2" fill="#ffb74d" filter="url(#glow-orange)">
+          <animateMotion dur="1.8s" repeatCount="indefinite" begin="1.2s" path="M 295 260 L 295 200 L 390 200 L 390 130" />
+        </circle>
+
+        <!-- Buck → AC Out → Load particles (green after conversion) -->
+        <circle r="3" fill="#39FF14" filter="url(#glow-green)">
+          <animateMotion dur="1.2s" repeatCount="indefinite" path="M 431 105 L 461 105" />
+        </circle>
+        <circle r="2.5" fill="#69f0ae" filter="url(#glow-green)">
+          <animateMotion dur="1.2s" repeatCount="indefinite" begin="0.4s" path="M 431 105 L 461 105" />
+        </circle>
+        <circle r="3" fill="#39FF14" filter="url(#glow-green)">
+          <animateMotion dur="1.5s" repeatCount="indefinite" path="M 501 128 L 501 210 L 616 210 L 616 285" />
+        </circle>
+        <circle r="2" fill="#69f0ae" filter="url(#glow-green)">
+          <animateMotion dur="1.5s" repeatCount="indefinite" begin="0.5s" path="M 501 128 L 501 210 L 616 210 L 616 285" />
+        </circle>
       </g>
 
-      <!-- Battery -->
-      <g filter="url(#box-shadow)">
-        <rect x="30" y="165" width="86" height="50" rx="6" fill="url(#grad-battery)" stroke="#ff9800" stroke-width="2" />
-        <rect x="32" y="167" width="82" height="46" rx="4" fill="none" stroke="rgba(255,255,255,0.05)" />
-        <text x="73" y="193" text-anchor="middle" fill="#ff9800" font-size="12" font-weight="bold">Battery</text>
-        <text x="73" y="207" text-anchor="middle" :fill="battActive ? '#ff9800' : '#555'" font-size="8">{{ battLabel }}</text>
+      <!-- ============================================ -->
+      <!-- COMPONENT BOXES -->
+      <!-- ============================================ -->
+
+      <!-- AC In -->
+      <g filter="url(#box-shadow)" font-family="'Segoe UI',sans-serif">
+        <rect x="15" y="82" width="80" height="46" rx="5" fill="#0D1117" stroke="#ff1744" stroke-width="1.5" />
+        <rect x="17" y="84" width="76" height="42" rx="3" fill="none" stroke="rgba(255,23,68,0.12)" />
+        <rect x="15" y="82" width="80" height="3" rx="1.5" fill="#ff1744" />
+        <!-- Sine wave icon for AC -->
+        <path d="M 22 105 Q 26 98 30 105 Q 34 112 38 105 Q 42 98 46 105" fill="none" stroke="#ff1744" stroke-width="1.5" />
+        <text x="60" y="109" text-anchor="middle" fill="#ff1744" font-size="11" font-weight="600">AC In</text>
       </g>
 
-      <!-- Inverter -->
-      <g filter="url(#box-shadow)">
-        <rect x="230" y="105" width="86" height="50" rx="6" fill="url(#grad-inverter)" stroke="#4fc3f7" stroke-width="2" />
-        <rect x="232" y="107" width="82" height="46" rx="4" fill="none" stroke="rgba(255,255,255,0.05)" />
-        <text x="273" y="133" text-anchor="middle" fill="#4fc3f7" font-size="12" font-weight="bold">Inverter</text>
-        <text x="273" y="147" text-anchor="middle" fill="#4fc3f7" font-size="8">{{ invLabel }}</text>
+      <!-- Rectifier -->
+      <g filter="url(#box-shadow)" font-family="'Segoe UI',sans-serif">
+        <rect x="125" y="80" width="82" height="50" rx="5" fill="#0D1117" stroke="#ff9100" stroke-width="1.5" />
+        <rect x="127" y="82" width="78" height="46" rx="3" fill="none" stroke="rgba(255,145,0,0.12)" />
+        <rect x="125" y="80" width="82" height="3" rx="1.5" fill="#ff9100" />
+        <!-- Diode bridge icon -->
+        <path d="M 137 97 L 143 97 L 143 107 L 137 107 Z" fill="none" stroke="#ff9100" stroke-width="1.2" />
+        <path d="M 143 97 L 143 105 L 148 105" fill="none" stroke="#ff9100" stroke-width="1.2" />
+        <path d="M 143 107 L 143 99 L 148 99" fill="none" stroke="#ff9100" stroke-width="1.2" />
+        <text x="170" y="109" text-anchor="middle" fill="#ff9100" font-size="9" font-weight="600">RECTIFIER</text>
       </g>
 
-      <!-- Output / Load -->
-      <g filter="url(#box-shadow)">
-        <rect x="330" y="225" width="76" height="50" rx="6" fill="url(#grad-output)" stroke="#b0bec5" stroke-width="2" />
-        <rect x="332" y="227" width="72" height="46" rx="4" fill="none" stroke="rgba(255,255,255,0.05)" />
-        <text x="368" y="253" text-anchor="middle" fill="#b0bec5" font-size="12" font-weight="bold">Output</text>
-        <text x="368" y="267" text-anchor="middle" fill="#b0bec5" font-size="8">Load</text>
+      <!-- Booster -->
+      <g filter="url(#box-shadow)" font-family="'Segoe UI',sans-serif">
+        <rect x="237" y="80" width="82" height="50" rx="5" fill="#0D1117" :stroke="isActive ? '#39FF14' : '#1a3a1a'" stroke-width="1.5" />
+        <rect x="239" y="82" width="78" height="46" rx="3" fill="none" stroke="rgba(57,255,20,0.08)" />
+        <rect x="237" y="80" width="82" height="3" rx="1.5" :fill="isActive ? '#39FF14' : '#1a3a1a'" />
+        <!-- Up arrow for boost -->
+        <path d="M 255 105 L 265 93 L 275 105" fill="none" :stroke="isActive ? '#39FF14' : '#1a3a1a'" stroke-width="1.5" />
+        <path d="M 265 93 L 265 108" fill="none" :stroke="isActive ? '#39FF14' : '#1a3a1a'" stroke-width="1.5" />
+        <text x="295" y="109" text-anchor="middle" :fill="isActive ? '#39FF14' : '#2a5a2a'" font-size="9" font-weight="600">BOOSTER</text>
       </g>
 
-      <!-- Mode indicator -->
-      <rect x="10" y="280" width="400" height="16" rx="3" fill="rgba(0,0,0,0.3)" />
-      <text x="210" y="292" text-anchor="middle" :fill="modeLabelColor" font-size="10" font-weight="bold">{{ modeLabel }}</text>
+      <!-- Buck -->
+      <g filter="url(#box-shadow)" font-family="'Segoe UI',sans-serif">
+        <rect x="349" y="80" width="82" height="50" rx="5" fill="#0D1117" :stroke="isActive ? '#39FF14' : '#1a3a1a'" stroke-width="1.5" />
+        <rect x="351" y="82" width="78" height="46" rx="3" fill="none" stroke="rgba(57,255,20,0.08)" />
+        <rect x="349" y="80" width="82" height="3" rx="1.5" :fill="isActive ? '#39FF14' : '#1a3a1a'" />
+        <!-- Down arrow for buck -->
+        <path d="M 367 93 L 377 105 L 387 93" fill="none" :stroke="isActive ? '#39FF14' : '#1a3a1a'" stroke-width="1.5" />
+        <path d="M 377 105 L 377 90" fill="none" :stroke="isActive ? '#39FF14' : '#1a3a1a'" stroke-width="1.5" />
+        <text x="405" y="109" text-anchor="middle" :fill="isActive ? '#39FF14' : '#2a5a2a'" font-size="9" font-weight="600">BUCK</text>
+      </g>
+
+      <!-- AC Out -->
+      <g filter="url(#box-shadow)" font-family="'Segoe UI',sans-serif">
+        <rect x="461" y="82" width="80" height="46" rx="5" fill="#0D1117" stroke="#00e676" stroke-width="1.5" />
+        <rect x="463" y="84" width="76" height="42" rx="3" fill="none" stroke="rgba(0,230,118,0.12)" />
+        <rect x="461" y="82" width="80" height="3" rx="1.5" fill="#00e676" />
+        <path d="M 468 105 Q 472 98 476 105 Q 480 112 484 105 Q 488 98 492 105" fill="none" stroke="#00e676" stroke-width="1.5" />
+        <text x="506" y="109" text-anchor="middle" fill="#00e676" font-size="11" font-weight="600">AC Out</text>
+      </g>
+
+      <!-- 3D Battery -->
+      <g filter="url(#box-shadow)" font-family="'Segoe UI',sans-serif">
+        <!-- Body -->
+        <rect x="235" y="260" width="120" height="66" rx="6" fill="#0D1117" stroke="#FFA500" stroke-width="1.5" />
+        <!-- 3D depth effect - right edge -->
+        <path d="M 355 260 L 362 253 L 362 319 L 355 326 Z" fill="#1a1a0d" stroke="#FFA500" stroke-width="0.5" />
+        <!-- 3D depth effect - bottom edge -->
+        <path d="M 235 326 L 242 333 L 362 333 L 355 326 Z" fill="#1a1a0d" stroke="#FFA500" stroke-width="0.5" />
+        <!-- 3D top face -->
+        <path d="M 235 260 L 242 253 L 362 253 L 355 260 Z" fill="#1a2a1a" stroke="#FFA500" stroke-width="0.5" />
+        <!-- Top accent -->
+        <rect x="237" y="262" width="116" height="3" rx="1.5" :fill="battActive ? '#FFA500' : '#3a3a00'" />
+        <!-- Battery icon inside -->
+        <rect x="260" y="278" width="28" height="16" rx="3" fill="none" :stroke="battActive ? '#FFA500' : '#3a3a00'" stroke-width="1.5" />
+        <rect x="288" y="282" width="4" height="8" rx="1" :fill="battActive ? '#FFA500' : '#3a3a00'" />
+        <rect x="263" y="281" :width="battFill" height="10" rx="1.5" :fill="battActive ? '#FFA500' : '#3a3a00'" />
+        <!-- Text -->
+        <text x="310" y="290" fill="#FFA500" font-size="10" font-weight="600">BATTERY</text>
+        <text x="310" y="304" :fill="battActive ? '#FFA500' : '#3a3a00'" font-size="9">{{ battStatusLabel }}</text>
+        <!-- Terminals -->
+        <rect x="260" y="318" width="10" height="4" rx="1" :fill="battActive ? '#FFA500' : '#3a3a00'" />
+        <rect x="278" y="318" width="10" height="4" rx="1" :fill="battActive ? '#FFA500' : '#3a3a00'" />
+        <rect x="296" y="318" width="10" height="4" rx="1" :fill="battActive ? '#FFA500' : '#3a3a00'" />
+        <rect x="314" y="318" width="10" height="4" rx="1" :fill="battActive ? '#FFA500' : '#3a3a00'" />
+      </g>
+
+      <!-- Load (bottom right) -->
+      <g filter="url(#box-shadow)" font-family="'Segoe UI',sans-serif">
+        <rect x="580" y="285" width="72" height="46" rx="5" fill="#0D1117" :stroke="isActive ? '#39FF14' : '#1a3a1a'" stroke-width="1.5" />
+        <rect x="582" y="287" width="68" height="42" rx="3" fill="none" stroke="rgba(57,255,20,0.08)" />
+        <rect x="580" y="285" width="72" height="3" rx="1.5" :fill="isActive ? '#39FF14' : '#1a3a1a'" />
+        <!-- Power plug icon -->
+        <path d="M 598 306 L 598 318" :stroke="isActive ? '#39FF14' : '#1a3a1a'" stroke-width="1.5" />
+        <path d="M 606 306 L 606 318" :stroke="isActive ? '#39FF14' : '#1a3a1a'" stroke-width="1.5" />
+        <path d="M 596 306 L 608 306" :stroke="isActive ? '#39FF14' : '#1a3a1a'" stroke-width="1.5" />
+        <rect x="599" y="296" width="6" height="10" rx="2" :fill="isActive ? '#39FF14' : '#1a3a1a'" />
+        <text x="626" y="312" text-anchor="middle" :fill="isActive ? '#39FF14' : '#2a5a2a'" font-size="11" font-weight="600">LOAD</text>
+      </g>
+
+      <!-- ============================================ -->
+      <!-- MODE INDICATOR BAR -->
+      <!-- ============================================ -->
+      <rect x="10" y="375" :width="svgW - 20" height="18" rx="3" fill="rgba(0,0,0,0.4)" />
+      <text x="395" y="388" text-anchor="middle" :fill="modeLabelColor" font-size="9" font-weight="600"
+        font-family="'Segoe UI',sans-serif">{{ modeLabel }}</text>
     </svg>
   </div>
 </template>
@@ -228,6 +291,10 @@ import type { UPSStatus } from '../types/ups'
 
 const props = defineProps<{ status: UPSStatus | null }>()
 
+const svgW = 790
+const svgH = 400
+
+// Mode detection
 const mode = computed(() => {
   if (!props.status) return 'offline'
   if (props.status.bypassActive) return 'bypass'
@@ -235,76 +302,75 @@ const mode = computed(() => {
   return 'ac'
 })
 
+const isActive = computed(() => mode.value !== 'offline')
+
 const gridActive = computed(() => props.status && !props.status.utilityFail)
 const battActive = computed(() => props.status && (props.status.batteryStatus === 2 || props.status.utilityFail))
 
-const battLabel = computed(() => {
+const battFill = computed(() => {
+  if (!props.status) return '0%'
+  return Math.round(props.status.capacity / 100 * 20) + 'px'
+})
+
+const battStatusLabel = computed(() => {
   if (!props.status) return 'Standby'
   if (props.status.batteryStatus === 2) return 'Discharging'
   if (props.status.isCharging) return 'Charging'
+  if (props.status.capacity < 30) return 'Low: ' + Math.round(props.status.capacity) + '%'
   return 'Idle'
-})
-
-const invLabel = computed(() => {
-  if (!props.status) return 'Standby'
-  if (mode.value === 'ac') return 'Converting'
-  if (mode.value === 'battery') return 'Inverting'
-  if (mode.value === 'bypass') return 'Idle'
-  return 'Standby'
 })
 
 const modeLabel = computed(() => {
   const labels: Record<string, string> = {
-    ac: 'Active Mode: Grid-tied Double-Conversion',
-    battery: 'Active Mode: Battery Discharging',
-    bypass: 'Active Mode: Bypass Operation',
-    offline: 'Status: Offline — No Data',
+    ac: 'ACTIVE MODE: AC Power — Grid-Tied Operation',
+    battery: 'ACTIVE MODE: Battery Discharging',
+    bypass: 'ACTIVE MODE: Bypass Operation',
+    offline: 'STATUS: Offline — No Data',
   }
   return labels[mode.value]
 })
 
 const modeLabelColor = computed(() => {
   const colors: Record<string, string> = {
-    ac: '#4caf50',
-    battery: '#ff9800',
-    bypass: '#2196f3',
-    offline: '#666',
+    ac: '#39FF14',
+    battery: '#FFA500',
+    bypass: '#00BFFF',
+    offline: '#555',
   }
   return colors[mode.value]
 })
 
-// Path CSS classes
-const gridToInvCls = computed(() => mode.value === 'ac' ? 'path-green' : 'path-dim')
-const gridToBypCls = computed(() => mode.value === 'bypass' ? 'path-blue' : 'path-dim')
-const battToInvCls = computed(() => mode.value === 'battery' ? 'path-orange' : 'path-dim')
-const invToOutCls = computed(() => mode.value !== 'offline' ? 'path-green' : 'path-dim')
-const bypToOutCls = computed(() => mode.value === 'bypass' ? 'path-blue' : 'path-dim')
-
-// Arrow marker selectors
-const gridToInvArrow = computed(() => mode.value === 'ac' ? 'green' : 'dim-green')
-const gridToBypArrow = computed(() => mode.value === 'bypass' ? 'blue' : 'dim-blue')
-const battToInvArrow = computed(() => mode.value === 'battery' ? 'orange' : 'dim-orange')
-const invToOutArrow = computed(() => mode.value !== 'offline' ? 'green' : 'dim-green')
-const bypToOutArrow = computed(() => mode.value === 'bypass' ? 'blue' : 'dim-blue')
+function fmtRated(v: number | undefined): string {
+  return v != null && v > 0 ? v.toFixed(1) : '--'
+}
 </script>
 
 <style scoped>
 .topology {
-  padding: 16px; background: #1a2a3a;
-  border: 1px solid #2a3a4a; border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  background: #0D1117;
+  border: 1px solid #1a2a3a;
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
 }
-.topology h3 { font-size: 13px; color: #667788; margin-bottom: 12px; }
-.topo-svg { width: 100%; }
+.topo-svg {
+  width: 100%;
+  display: block;
+}
 
 /* Path base */
-.power-path { stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.5s; }
+.power-path {
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.5s;
+}
 
-/* Active path colors */
-.path-green { stroke: #4caf50; }
-.path-orange { stroke: #ff9800; }
-.path-blue { stroke: #2196f3; }
-.path-dim { stroke: #1a2a3a; }
-
-/* Gradient definitions via inline style – added via <style> since SVG defs need to be in template */
+/* Path colors */
+.path-green { stroke: #39FF14; }
+.path-orange { stroke: #FFA500; }
+.path-blue { stroke: #00BFFF; }
+.path-bypass { stroke: #00BFFF; stroke-width: 2.5; }
+.path-dim { stroke: #0d1a24; stroke-width: 2; }
 </style>
