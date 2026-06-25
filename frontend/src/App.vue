@@ -1,21 +1,52 @@
-<script lang="ts" setup>
-import HelloWorld from './components/HelloWorld.vue'</script>
-
 <template>
-  <img id="logo" alt="Wails logo" src="./assets/images/logo-universal.png"/>
-  <HelloWorld/>
+  <div class="app-shell">
+    <TopHeader :events="recentEvents" :connected="connected" :portName="portName" />
+    <div class="app-body">
+      <SidebarMenu />
+      <main class="app-content">
+        <router-view
+          :status="status"
+          :activeAlerts="activeAlerts"
+          :connected="connected"
+          :portName="portName"
+          :ports="ports"
+          @connect="onConnect"
+          @disconnect="onDisconnect"
+        />
+      </main>
+    </div>
+  </div>
 </template>
 
-<style>
-#logo {
-  display: block;
-  width: 50%;
-  height: 50%;
-  margin: auto;
-  padding: 10% 0 0;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  background-origin: content-box;
+<script setup lang="ts">
+import { onMounted, onUnmounted } from 'vue'
+import TopHeader from './components/TopHeader.vue'
+import SidebarMenu from './components/SidebarMenu.vue'
+import { useUPSData } from './composables/useUPSData'
+
+const {
+  status, activeAlerts, recentEvents, connected, portName, ports,
+  startPolling, stopPolling, connect, disconnect, loadPorts,
+} = useUPSData()
+
+onMounted(() => {
+  loadPorts()
+  startPolling()
+})
+onUnmounted(() => stopPolling())
+
+function onConnect(payload: { port: string; baud: number }) {
+  connect(payload.port, payload.baud)
 }
+function onDisconnect() {
+  disconnect()
+}
+</script>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #0f1923; color: #e0e0e0; }
+.app-shell { display: flex; flex-direction: column; height: 100vh; }
+.app-body { display: flex; flex: 1; overflow: hidden; }
+.app-content { flex: 1; overflow-y: auto; padding: 16px; }
 </style>
