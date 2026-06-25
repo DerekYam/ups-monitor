@@ -2,26 +2,35 @@ package main
 
 import (
 	"context"
-	"fmt"
+	"ups-monitor/api"
 )
 
-// App struct
 type App struct {
-	ctx context.Context
+	ctx     context.Context
+	handler *api.Handler
 }
 
-// NewApp creates a new App application struct
 func NewApp() *App {
-	return &App{}
+	return &App{
+		handler: api.NewHandler(),
+	}
 }
 
-// startup is called when the app starts. The context is saved
-// so we can call the runtime methods
-func (a *App) startup(ctx context.Context) {
+func (a *App) Startup(ctx context.Context) {
 	a.ctx = ctx
+	a.handler.Startup(ctx)
 }
 
-// Greet returns a greeting for the given name
-func (a *App) Greet(name string) string {
-	return fmt.Sprintf("Hello %s, It's show time!", name)
+func (a *App) Shutdown(ctx context.Context) {
+	a.handler.Shutdown()
 }
+
+// Bindings — expose to frontend
+func (a *App) GetDashboard() *api.DashboardResponse { return a.handler.GetDashboard() }
+func (a *App) GetHistory(hours int) interface{}     { return a.handler.GetHistory(hours) }
+func (a *App) GetAlerts(level string, page, pageSize int) *api.AlertPage {
+	return a.handler.GetAlerts(level, page, pageSize)
+}
+func (a *App) GetSerialPorts() []string        { return a.handler.GetSerialPorts() }
+func (a *App) Connect(port string, baud int) error { return a.handler.Connect(port, baud) }
+func (a *App) Disconnect() error                    { return a.handler.Disconnect() }
