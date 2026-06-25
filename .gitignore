@@ -1,3 +1,6 @@
 build/bin
 node_modules
 frontend/dist
+ups-monitor.exe
+ups_monitor.db
+.superpowers/
