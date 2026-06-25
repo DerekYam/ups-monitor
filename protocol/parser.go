@@ -37,8 +37,14 @@ func ParseQ1(raw []byte) (*UPSStatus, error) {
 	status.LoadPercent, _ = strconv.Atoi(fields[3])
 	status.InputFreq, _ = strconv.ParseFloat(fields[4], 64)
 
-	// S byte: decimal representation
-	sByte, _ := strconv.ParseUint(fields[5], 10, 8)
+	// S byte: decimal, fallback to hex
+	sByte, err := strconv.ParseUint(fields[5], 10, 8)
+	if err != nil {
+		sByte, err = strconv.ParseUint(fields[5], 16, 8)
+		if err != nil {
+			return nil, fmt.Errorf("Q1: invalid S byte %q", fields[5])
+		}
+	}
 	status.SBits = parseSBits(byte(sByte))
 
 	status.BatteryVoltage, _ = strconv.ParseFloat(fields[6], 64)
