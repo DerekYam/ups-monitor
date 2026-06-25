@@ -23,6 +23,7 @@ type Poller struct {
 	pollCount        int
 	consecutiveFails int
 	stopCh           chan struct{}
+	stopOnce         sync.Once
 }
 
 func NewPoller(port serial.SerialPort, db *sql.DB, portName string) *Poller {
@@ -36,6 +37,14 @@ func NewPoller(port serial.SerialPort, db *sql.DB, portName string) *Poller {
 }
 
 func (p *Poller) Start(ctx context.Context) {
+	// Resolve stale alerts from previous session
+	active, err := repository.GetActiveAlerts(p.db)
+	if err == nil {
+		for _, a := range active {
+			repository.ResolveAlert(p.db, a.Code)
+		}
+	}
+
 	repository.CleanOldData(p.db)
 
 	go func() {
@@ -98,13 +107,15 @@ func (p *Poller) Start(ctx context.Context) {
 }
 
 func (p *Poller) poll() {
-	// Q1 every poll
+	var parseFailed bool
 	var status *protocol.UPSStatus
+
 	ok := p.doCommand(protocol.BuildCommandQ1(), func(raw []byte) {
 		var err error
 		status, err = protocol.ParseQ1(raw)
 		if err != nil {
 			log.Printf("Q1 parse error: %v", err)
+			parseFailed = true
 			return
 		}
 		p.mu.Lock()
@@ -112,64 +123,65 @@ func (p *Poller) poll() {
 		p.connected = true
 		p.consecutiveFails = 0
 		p.pollCount++
+		count := p.pollCount
 		p.mu.Unlock()
 
 		repository.InsertSnapshot(p.db, status)
 		p.alerter.Evaluate(status, true, 0)
+
+		// Every 10 polls, refresh QF+QV
+		if count%10 == 0 {
+			p.doCommand(protocol.BuildCommandQF(), func(raw []byte) {
+				rc, rf, rp, err := protocol.ParseQF(raw)
+				if err == nil {
+					p.mu.Lock()
+					if p.latest != nil {
+						p.latest.RatedCurrent = rc
+						p.latest.RatedFrequency = rf
+						p.latest.RatedPowerVA = rp
+					}
+					p.mu.Unlock()
+				}
+			})
+			p.doCommand(protocol.BuildCommandQV(), func(raw []byte) {
+				rv, rf, err := protocol.ParseQV(raw)
+				if err == nil {
+					p.mu.Lock()
+					if p.latest != nil {
+						p.latest.RatedVoltage = rv
+						if p.latest.RatedFrequency == 0 {
+							p.latest.RatedFrequency = rf
+						}
+					}
+					p.mu.Unlock()
+				}
+			})
+		}
+
+		// Hourly F refresh
+		if count > 0 && count%(20*60) == 0 {
+			p.doCommand(protocol.BuildCommandF(), func(raw []byte) {
+				mfr, model, ver, err := protocol.ParseF(raw)
+				if err == nil {
+					p.mu.Lock()
+					if p.latest != nil {
+						p.latest.Manufacturer = mfr
+						p.latest.Model = model
+						p.latest.Version = ver
+					}
+					p.mu.Unlock()
+				}
+			})
+		}
 	})
 
-	if !ok {
+	if !ok || parseFailed {
 		p.mu.Lock()
+		p.connected = false
 		p.consecutiveFails++
 		fails := p.consecutiveFails
 		p.mu.Unlock()
 		p.alerter.Evaluate(nil, false, fails)
-		return
-	}
-
-	// Every 10 polls, refresh QF+QV
-	if p.pollCount%10 == 0 {
-		p.doCommand(protocol.BuildCommandQF(), func(raw []byte) {
-			rc, rf, rp, err := protocol.ParseQF(raw)
-			if err == nil {
-				p.mu.Lock()
-				if p.latest != nil {
-					p.latest.RatedCurrent = rc
-					p.latest.RatedFrequency = rf
-					p.latest.RatedPowerVA = rp
-				}
-				p.mu.Unlock()
-			}
-		})
-		p.doCommand(protocol.BuildCommandQV(), func(raw []byte) {
-			rv, rf, err := protocol.ParseQV(raw)
-			if err == nil {
-				p.mu.Lock()
-				if p.latest != nil {
-					p.latest.RatedVoltage = rv
-					if p.latest.RatedFrequency == 0 {
-						p.latest.RatedFrequency = rf
-					}
-				}
-				p.mu.Unlock()
-			}
-		})
-	}
-
-	// Hourly F refresh
-	if p.pollCount > 0 && p.pollCount%(20*60) == 0 { // ~1 hour at 3s intervals
-		p.doCommand(protocol.BuildCommandF(), func(raw []byte) {
-			mfr, model, ver, err := protocol.ParseF(raw)
-			if err == nil {
-				p.mu.Lock()
-				if p.latest != nil {
-					p.latest.Manufacturer = mfr
-					p.latest.Model = model
-					p.latest.Version = ver
-				}
-				p.mu.Unlock()
-			}
-		})
 	}
 }
 
@@ -196,7 +208,7 @@ func (p *Poller) doCommand(cmd []byte, callback func([]byte)) bool {
 }
 
 func (p *Poller) Stop() {
-	close(p.stopCh)
+	p.stopOnce.Do(func() { close(p.stopCh) })
 }
 
 func (p *Poller) LatestStatus() *protocol.UPSStatus {
