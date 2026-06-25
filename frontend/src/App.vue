@@ -46,7 +46,7 @@ function onDisconnect() {
 
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: 'Segoe UI', sans-serif; background: #0f1923; color: #e0e0e0; }
+body { font-family: 'Segoe UI', 'Roboto', sans-serif; background: #F5F5F5; color: #424242; }
 .app-shell { display: flex; flex-direction: column; height: 100vh; }
 .app-body { display: flex; flex: 1; overflow: hidden; }
 .app-content { flex: 1; overflow-y: auto; padding: 16px; }

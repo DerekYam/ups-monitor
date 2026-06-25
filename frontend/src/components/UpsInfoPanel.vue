@@ -1,29 +1,29 @@
 <template>
   <div class="ups-info">
-    <h3>UPS Information</h3>
+    <h3>UPS 信息 / UPS Information</h3>
     <table>
       <tr>
-        <td class="label">Manufacturer</td>
-        <td class="value neon">{{ status?.manufacturer || '--' }}</td>
+        <td class="label">制造商 / Manufacturer</td>
+        <td class="value primary">{{ status?.manufacturer || '--' }}</td>
       </tr>
       <tr>
-        <td class="label">Version</td>
-        <td class="value neon">{{ status?.version || '--' }}</td>
+        <td class="label">版本 / Version</td>
+        <td class="value primary">{{ status?.version || '--' }}</td>
       </tr>
       <tr>
-        <td class="label">Model</td>
-        <td class="value neon">{{ status?.model || '--' }}</td>
+        <td class="label">型号 / Model</td>
+        <td class="value primary">{{ status?.model || '--' }}</td>
       </tr>
       <tr>
-        <td class="label">Time on Battery</td>
+        <td class="label">电池运行时间 / Time on Battery</td>
         <td class="value dim">-- : -- : --</td>
       </tr>
       <tr>
-        <td class="label">Shutdown Countdown</td>
+        <td class="label">关机倒计时 / Shutdown Countdown</td>
         <td class="value dim">--</td>
       </tr>
       <tr>
-        <td class="label">Est. Remaining Time</td>
+        <td class="label">预估剩余时间 / Est. Remaining Time</td>
         <td class="value dim">--</td>
       </tr>
     </table>
@@ -37,46 +37,42 @@ defineProps<{ status: UPSStatus | null }>()
 
 <style scoped>
 .ups-info {
-  background: #0D1117;
-  border: 1px solid #1a2a3a;
+  background: #FFFFFF;
+  border: 1px solid #E0E0E0;
   border-radius: 8px;
   padding: 16px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
 .ups-info h3 {
   font-size: 12px;
-  color: #556677;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: 16px;
+  color: #757575;
+  letter-spacing: 0.5px;
+  margin-bottom: 14px;
   padding-bottom: 8px;
-  border-bottom: 1px solid #1a2a3a;
+  border-bottom: 1px solid #EEEEEE;
 }
 table {
   width: 100%;
   font-size: 13px;
   border-collapse: collapse;
 }
-tr { border-bottom: 1px solid #0d1a24; }
+tr { border-bottom: 1px solid #F5F5F5; }
 tr:last-child { border-bottom: none; }
 td {
-  padding: 8px 4px;
+  padding: 7px 4px;
 }
 td.label {
-  color: #556677;
-  width: 140px;
+  color: #9E9E9E;
+  width: 150px;
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
 }
-td.value.neon {
-  color: #39FF14;
+td.value.primary {
+  color: #1565C0;
   font-family: 'Consolas', 'Courier New', monospace;
   font-weight: 600;
-  text-shadow: 0 0 8px rgba(57,255,20,0.3);
 }
 td.value.dim {
-  color: #333;
+  color: #E0E0E0;
   font-family: 'Consolas', 'Courier New', monospace;
 }
 </style>

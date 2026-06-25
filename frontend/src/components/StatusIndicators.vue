@@ -1,6 +1,6 @@
 <template>
   <div class="control-bar">
-    <!-- Status indicators left side -->
+    <!-- Status indicators -->
     <div class="indicators">
       <div class="ind-item" v-for="ind in indicators" :key="ind.label">
         <svg class="ind-icon" viewBox="0 0 16 16" width="16" height="16">
@@ -10,17 +10,18 @@
       </div>
     </div>
 
-    <!-- Connect controls right side -->
+    <!-- Connect controls -->
     <div class="connect-controls">
+      <span class="port-label">COM:</span>
       <select v-model="localPort" class="port-select">
-        <option value="">COM port...</option>
+        <option value="">选择端口...</option>
         <option v-for="p in ports" :key="p" :value="p">{{ p }}</option>
       </select>
       <button v-if="!connected" class="btn-connect" :disabled="!localPort" @click="onConnect">
-        Connect
+        连接 / Connect
       </button>
       <button v-else class="btn-disconnect" @click="onDisconnect">
-        Disconnect
+        断开 / Disconnect
       </button>
     </div>
   </div>
@@ -42,17 +43,16 @@ const emit = defineEmits<{
 
 const localPort = ref('')
 
-// SVG icon components
 const LightningIcon = {
-  template: '<path d="M8 1L3 9h3.5L6 15l5-8H7.5L8 1z" :fill="color" fill-opacity="0.9"/>',
+  template: '<path d="M8 1L3 9h3.5L6 15l5-8H7.5L8 1z" :fill="color"/>',
   props: ['color']
 }
 const BatteryIcon = {
-  template: '<rect x="2" y="5" width="10" height="7" rx="1.5" :stroke="color" stroke-width="1.2" fill="none"/><rect x="12" y="7" width="2" height="3" rx="0.5" :fill="color"/><rect x="4" y="7" width="6" height="3" rx="0.5" :fill="color" fill-opacity="0.8"/>',
+  template: '<rect x="2" y="5" width="10" height="7" rx="1.5" :stroke="color" stroke-width="1.2" fill="none"/><rect x="12" y="7" width="2" height="3" rx="0.5" :fill="color"/><rect x="4" y="7" width="6" height="3" rx="0.5" :fill="color"/>',
   props: ['color']
 }
 const BatteryWarnIcon = {
-  template: '<rect x="2" y="5" width="10" height="7" rx="1.5" :stroke="color" stroke-width="1.2" fill="none"/><rect x="12" y="7" width="2" height="3" rx="0.5" :fill="color"/><rect x="4" y="7" width="6" height="3" rx="0.5" :fill="color" fill-opacity="0.8"/><path d="M8 9L8 6M8 10v1" :stroke="color" stroke-width="1.2" fill="none"/>',
+  template: '<rect x="2" y="5" width="10" height="7" rx="1.5" :stroke="color" stroke-width="1.2" fill="none"/><rect x="12" y="7" width="2" height="3" rx="0.5" :fill="color"/><rect x="4" y="7" width="6" height="3" rx="0.5" :fill="color"/><path d="M8 9L8 6M8 10v1" :stroke="color" stroke-width="1.2" fill="none"/>',
   props: ['color']
 }
 const BypassIcon = {
@@ -67,18 +67,18 @@ const TestIcon = {
 const indicators = computed(() => {
   const s = props.status
   if (!s) return [
-    { label: 'AC Normal',   icon: LightningIcon,  color: '#333' },
-    { label: 'Battery Ok',  icon: BatteryIcon,    color: '#333' },
-    { label: 'Battery Bad', icon: BatteryWarnIcon, color: '#333' },
-    { label: 'Bypass Mode', icon: BypassIcon,     color: '#333' },
-    { label: 'UPS Test',    icon: TestIcon,       color: '#333' },
+    { label: 'AC Normal',   icon: LightningIcon,  color: '#E0E0E0' },
+    { label: 'Battery Ok',  icon: BatteryIcon,    color: '#E0E0E0' },
+    { label: 'Battery Bad', icon: BatteryWarnIcon, color: '#E0E0E0' },
+    { label: 'Bypass Mode', icon: BypassIcon,     color: '#E0E0E0' },
+    { label: 'UPS Test',    icon: TestIcon,       color: '#E0E0E0' },
   ]
   return [
-    { label: 'AC Normal',   icon: LightningIcon,  color: !s.utilityFail ? '#39FF14' : '#333' },
-    { label: 'Battery Ok',  icon: BatteryIcon,    color: !s.batteryLow && !s.upsFailed && s.batteryStatus !== 2 ? '#39FF14' : '#333' },
-    { label: 'Battery Bad', icon: BatteryWarnIcon, color: s.batteryLow || s.upsFailed ? '#ff1744' : '#333' },
-    { label: 'Bypass Mode', icon: BypassIcon,     color: s.bypassActive ? '#00BFFF' : '#333' },
-    { label: 'UPS Test',    icon: TestIcon,       color: s.testInProgress ? '#FFA500' : '#333' },
+    { label: 'AC Normal',   icon: LightningIcon,  color: !s.utilityFail ? '#43A047' : '#E0E0E0' },
+    { label: 'Battery Ok',  icon: BatteryIcon,    color: !s.batteryLow && !s.upsFailed && s.batteryStatus !== 2 ? '#43A047' : '#E0E0E0' },
+    { label: 'Battery Bad', icon: BatteryWarnIcon, color: s.batteryLow || s.upsFailed ? '#E53935' : '#E0E0E0' },
+    { label: 'Bypass Mode', icon: BypassIcon,     color: s.bypassActive ? '#1E88E5' : '#E0E0E0' },
+    { label: 'UPS Test',    icon: TestIcon,       color: s.testInProgress ? '#FB8C00' : '#E0E0E0' },
   ]
 })
 
@@ -96,21 +96,21 @@ function onDisconnect() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #0D1117;
-  border: 1px solid #1a2a3a;
+  background: #FFFFFF;
+  border: 1px solid #E0E0E0;
   border-radius: 8px;
-  padding: 10px 16px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  padding: 8px 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
 .indicators {
   display: flex;
-  gap: 20px;
+  gap: 18px;
   align-items: center;
 }
 .ind-item {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 .ind-icon {
   display: block;
@@ -120,25 +120,30 @@ function onDisconnect() {
   font-size: 11px;
   transition: color 0.3s;
   white-space: nowrap;
+  color: #757575;
 }
 .connect-controls {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
 }
+.port-label {
+  font-size: 11px;
+  color: #9E9E9E;
+}
 .port-select {
-  padding: 5px 10px;
-  background: #0D1117;
-  color: #8899aa;
-  border: 1px solid #1a2a3a;
+  padding: 5px 8px;
+  background: #F5F5F5;
+  color: #424242;
+  border: 1px solid #E0E0E0;
   border-radius: 4px;
   font-size: 12px;
-  font-family: 'Segoe UI', sans-serif;
+  font-family: 'Segoe UI', Roboto, sans-serif;
   cursor: pointer;
 }
 .port-select:focus {
   outline: none;
-  border-color: #39FF14;
+  border-color: #1565C0;
 }
 .btn-connect, .btn-disconnect {
   padding: 5px 16px;
@@ -148,28 +153,28 @@ function onDisconnect() {
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s, box-shadow 0.2s;
-  font-family: 'Segoe UI', sans-serif;
+  font-family: 'Segoe UI', Roboto, sans-serif;
 }
 .btn-connect {
-  background: #39FF14;
-  color: #000;
+  background: #1565C0;
+  color: #FFFFFF;
 }
 .btn-connect:hover {
-  background: #2ee010;
-  box-shadow: 0 0 12px rgba(57,255,20,0.4);
+  background: #0D47A1;
+  box-shadow: 0 2px 4px rgba(21,101,192,0.3);
 }
 .btn-connect:disabled {
-  background: #1a3a1a;
-  color: #3a5a3a;
+  background: #E0E0E0;
+  color: #9E9E9E;
   cursor: default;
   box-shadow: none;
 }
 .btn-disconnect {
-  background: #ff1744;
-  color: #fff;
+  background: #E53935;
+  color: #FFFFFF;
 }
 .btn-disconnect:hover {
-  background: #d50000;
-  box-shadow: 0 0 12px rgba(255,23,68,0.3);
+  background: #C62828;
+  box-shadow: 0 2px 4px rgba(229,57,53,0.3);
 }
 </style>

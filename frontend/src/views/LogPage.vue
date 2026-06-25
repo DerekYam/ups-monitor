@@ -82,7 +82,7 @@ function formatTime(ts: string): string {
 
 <style scoped>
 .log-page {
-  color: #e0e0e0;
+  color: #424242;
   padding: 16px;
 }
 .log-header {
@@ -94,35 +94,37 @@ function formatTime(ts: string): string {
 .log-header h2 {
   font-size: 16px;
   margin: 0;
+  color: #424242;
 }
 .log-header select {
   padding: 6px 12px;
-  background: #152535;
-  color: #e0e0e0;
-  border: 1px solid #2a3a4a;
+  background: #FFFFFF;
+  color: #424242;
+  border: 1px solid #E0E0E0;
   border-radius: 4px;
 }
 .log-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 12px;
+  background: #FFFFFF;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
 .log-table th {
   text-align: left;
-  padding: 8px 12px;
-  color: #667788;
-  border-bottom: 1px solid #2a3a4a;
+  padding: 10px 12px;
+  color: #9E9E9E;
+  border-bottom: 1px solid #E0E0E0;
+  background: #FAFAFA;
 }
 .log-table td {
-  padding: 6px 12px;
-  border-bottom: 1px solid #152535;
+  padding: 8px 12px;
+  border-bottom: 1px solid #F5F5F5;
 }
-.row-critical {
-  background: rgba(244, 67, 54, 0.08);
-}
-.row-warning {
-  background: rgba(255, 152, 0, 0.06);
-}
+.row-critical { background: rgba(229,57,53,0.04); }
+.row-warning { background: rgba(251,140,0,0.03); }
 .level-badge {
   display: inline-block;
   padding: 1px 8px;
@@ -166,9 +168,9 @@ function formatTime(ts: string): string {
 }
 .pagination button {
   padding: 6px 16px;
-  background: #152535;
-  color: #e0e0e0;
-  border: 1px solid #2a3a4a;
+  background: #FFFFFF;
+  color: #424242;
+  border: 1px solid #E0E0E0;
   border-radius: 4px;
   cursor: pointer;
 }

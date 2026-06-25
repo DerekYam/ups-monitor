@@ -1,8 +1,8 @@
 <template>
   <div class="event-log">
-    <h3>Event Log</h3>
+    <h3>事件日志 / Event Log</h3>
     <div class="log-lines" ref="logContainer">
-      <div v-if="events.length === 0" class="log-empty">No events recorded</div>
+      <div v-if="events.length === 0" class="log-empty">暂无事件 / No events recorded</div>
       <div v-for="(ev, i) in sortedEvents" :key="i" class="log-line" :class="'level-' + ev.level">
         <span class="log-time">{{ formatTime(ev.timestamp) }}</span>
         <span class="log-msg">{{ ev.message }}</span>
@@ -44,17 +44,16 @@ function formatTime(ts: string): string {
 
 <style scoped>
 .event-log {
-  background: #0D1117;
-  border: 1px solid #1a2a3a;
+  background: #FFFFFF;
+  border: 1px solid #E0E0E0;
   border-radius: 8px;
-  padding: 12px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  padding: 12px 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
 .event-log h3 {
   font-size: 11px;
-  color: #556677;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  color: #757575;
+  letter-spacing: 0.5px;
   margin-bottom: 8px;
 }
 .log-lines {
@@ -62,20 +61,20 @@ function formatTime(ts: string): string {
   overflow-y: auto;
   font-family: 'Consolas', 'Courier New', monospace;
   font-size: 11px;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 .log-lines::-webkit-scrollbar { width: 4px; }
-.log-lines::-webkit-scrollbar-track { background: #0a0a0a; }
-.log-lines::-webkit-scrollbar-thumb { background: #1a2a3a; border-radius: 2px; }
+.log-lines::-webkit-scrollbar-track { background: #F5F5F5; }
+.log-lines::-webkit-scrollbar-thumb { background: #E0E0E0; border-radius: 2px; }
 .log-empty {
-  color: #333;
+  color: #BDBDBD;
   text-align: center;
-  padding: 16px;
+  padding: 12px;
 }
 .log-line { padding: 1px 0; }
-.log-time { color: #556677; margin-right: 12px; }
-.log-msg { color: #8899aa; }
-.log-line.level-critical .log-msg { color: #ef5350; }
-.log-line.level-warning .log-msg { color: #ffa726; }
-.log-line.level-info .log-msg { color: #66bb6a; }
+.log-time { color: #BDBDBD; margin-right: 12px; }
+.log-msg { color: #616161; }
+.log-line.level-critical .log-msg { color: #E53935; font-weight: 500; }
+.log-line.level-warning .log-msg { color: #FB8C00; }
+.log-line.level-info .log-msg { color: #43A047; }
 </style>

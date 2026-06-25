@@ -29,19 +29,20 @@ function formatTime(ts: string): string {
 <style scoped>
 .top-header {
   display: flex; align-items: center; gap: 16px;
-  padding: 0 16px; height: 36px;
-  background: #1a2a3a; border-bottom: 1px solid #2a3a4a;
+  padding: 0 16px; height: 40px;
+  background: #FFFFFF; border-bottom: 1px solid #E0E0E0;
   font-size: 12px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
 }
-.header-title { font-weight: 600; color: #4fc3f7; white-space: nowrap; }
+.header-title { font-weight: 700; color: #1565C0; white-space: nowrap; font-size: 14px; letter-spacing: 0.3px; }
 .event-stream { flex: 1; display: flex; gap: 16px; overflow-x: auto; }
 .event-item { white-space: nowrap; display: flex; gap: 6px; }
-.event-time { color: #666; }
-.event-level.warning { color: #ff9800; }
-.event-level.critical { color: #f44336; }
-.event-level.info { color: #4caf50; }
-.event-msg { color: #bbb; }
-.event-empty { color: #555; }
-.connection-badge { padding: 2px 10px; border-radius: 10px; background: #333; color: #999; font-size: 11px; white-space: nowrap; }
-.connection-badge.connected { background: #1b5e20; color: #4caf50; }
+.event-time { color: #BDBDBD; }
+.event-level.warning { color: #FB8C00; }
+.event-level.critical { color: #E53935; }
+.event-level.info { color: #43A047; }
+.event-msg { color: #757575; }
+.event-empty { color: #E0E0E0; }
+.connection-badge { padding: 2px 10px; border-radius: 10px; background: #F5F5F5; color: #9E9E9E; font-size: 11px; white-space: nowrap; }
+.connection-badge.connected { background: #E8F5E9; color: #2E7D32; }
 </style>

@@ -4,7 +4,7 @@
       <div class="meter-accent" :style="{ background: g.color }"></div>
       <div class="meter-body">
         <div class="meter-label">{{ g.label }}</div>
-        <div class="meter-value" :style="{ color: g.color, textShadow: `0 0 10px ${g.color}40` }">{{ g.value }}</div>
+        <div class="meter-value" :style="{ color: g.color }">{{ g.value }}</div>
         <div class="meter-unit">{{ g.unit }}</div>
       </div>
     </div>
@@ -28,12 +28,12 @@ const gauges = computed<MeterData[]>(() => {
   const s = props.status
   if (!s) return []
   return [
-    { label: 'Input Voltage',  value: fmt1(s.inputVoltage),  unit: 'V',  color: '#39FF14' },
-    { label: 'Output Voltage', value: fmt1(s.outputVoltage), unit: 'V',  color: '#00BFFF' },
-    { label: 'Input Frequency',value: fmt1(s.inputFreq),    unit: 'Hz', color: '#39FF14' },
-    { label: 'Temperature',    value: fmt1(s.temperature),  unit: '°C', color: '#FFA500' },
-    { label: 'Load',           value: fmt0(s.loadPercent),  unit: '%',  color: '#FFA500' },
-    { label: 'Battery',        value: fmt0(s.capacity),     unit: '%',  color: '#39FF14' },
+    { label: '输入电压 / Input V', value: fmt1(s.inputVoltage),  unit: 'V',  color: '#1565C0' },
+    { label: '输出电压 / Output V', value: fmt1(s.outputVoltage), unit: 'V',  color: '#7B1FA2' },
+    { label: '输入频率 / Input Freq',value: fmt1(s.inputFreq), unit: 'Hz', color: '#00838F' },
+    { label: '温度 / Temp',    value: fmt1(s.temperature),  unit: '°C', color: '#D32F2F' },
+    { label: '负载 / Load',   value: fmt0(s.loadPercent),  unit: '%',   color: '#E65100' },
+    { label: '电池 / Battery', value: fmt0(s.capacity),     unit: '%',   color: '#2E7D32' },
   ]
 })
 
@@ -52,15 +52,15 @@ function fmt1(v: number): string {
   gap: 8px;
 }
 .meter-card {
-  background: #0D1117;
-  border: 1px solid #1a2a3a;
+  background: #FFFFFF;
+  border: 1px solid #E0E0E0;
   border-radius: 6px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-  transition: border-color 0.3s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  transition: box-shadow 0.2s;
 }
 .meter-card:hover {
-  border-color: #2a3a4a;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
 }
 .meter-accent {
   height: 3px;
@@ -72,9 +72,8 @@ function fmt1(v: number): string {
 }
 .meter-label {
   font-size: 10px;
-  color: #556677;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  color: #9E9E9E;
+  letter-spacing: 0.3px;
   margin-bottom: 6px;
 }
 .meter-value {
@@ -86,7 +85,7 @@ function fmt1(v: number): string {
 }
 .meter-unit {
   font-size: 11px;
-  color: #445566;
+  color: #BDBDBD;
   margin-top: 3px;
 }
 </style>
