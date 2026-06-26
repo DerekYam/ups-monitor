@@ -22,6 +22,7 @@
       :connected="connected"
       :ports="ports"
       @connect="onConnect"
+      @connect-hid="onConnectHID"
       @disconnect="onDisconnect"
     />
   </div>
@@ -45,6 +46,7 @@ defineProps<{
 }>()
 const emit = defineEmits<{
   (e: 'connect', payload: { port: string; baud: number }): void
+  (e: 'connect-hid'): void
   (e: 'disconnect'): void
 }>()
 
@@ -53,6 +55,9 @@ function onConnect(p: { port: string; baud: number }) {
 }
 function onDisconnect() {
   emit('disconnect')
+}
+function onConnectHID() {
+  emit('connect-hid')
 }
 </script>
 

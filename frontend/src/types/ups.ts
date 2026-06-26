@@ -13,6 +13,7 @@ export interface UPSStatus {
   batteryLow: boolean
   bypassActive: boolean
   upsFailed: boolean
+  upstype: boolean
   testInProgress: boolean
   shutdownActive: boolean
   beeperOn: boolean

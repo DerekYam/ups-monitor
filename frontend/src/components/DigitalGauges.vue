@@ -30,10 +30,11 @@ const gauges = computed<MeterData[]>(() => {
   return [
     { label: '输入电压 / Input V', value: fmt1(s.inputVoltage),  unit: 'V',  color: '#1565C0' },
     { label: '输出电压 / Output V', value: fmt1(s.outputVoltage), unit: 'V',  color: '#7B1FA2' },
-    { label: '输入频率 / Input Freq',value: fmt1(s.inputFreq), unit: 'Hz', color: '#00838F' },
-    { label: '温度 / Temp',    value: fmt1(s.temperature),  unit: '°C', color: '#D32F2F' },
+    { label: '输入频率 / Input Freq', value: fmt1(s.inputFreq), unit: 'Hz', color: '#00838F' },
+    { label: '电池电压 / Batt V', value: fmt1(s.batteryVoltage), unit: 'V',  color: '#FBC02D' },
+    { label: '温度 / Temp',    value: s.temperature > 0 ? fmt1(s.temperature) : '--',  unit: '°C', color: '#D32F2F' },
     { label: '负载 / Load',   value: fmt0(s.loadPercent),  unit: '%',   color: '#E65100' },
-    { label: '电池 / Battery', value: fmt0(s.capacity),     unit: '%',   color: '#2E7D32' },
+    { label: '电池容量 / Battery', value: s.capacity > 0 ? fmt0(s.capacity) : '--',     unit: '%',   color: '#2E7D32' },
   ]
 })
 
@@ -48,7 +49,7 @@ function fmt1(v: number): string {
 <style scoped>
 .metering-grid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 8px;
 }
 .meter-card {

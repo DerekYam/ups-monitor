@@ -31,6 +31,7 @@ func (a *App) GetHistory(hours int) interface{}     { return a.handler.GetHistor
 func (a *App) GetAlerts(level string, page, pageSize int) *api.AlertPage {
 	return a.handler.GetAlerts(level, page, pageSize)
 }
-func (a *App) GetSerialPorts() []string        { return a.handler.GetSerialPorts() }
-func (a *App) Connect(port string, baud int) error { return a.handler.Connect(port, baud) }
-func (a *App) Disconnect() error                    { return a.handler.Disconnect() }
+func (a *App) GetSerialPorts() []string            { return a.handler.GetSerialPorts() }
+func (a *App) Connect(port string, baud int) error     { return a.handler.Connect(port, baud) }
+func (a *App) ConnectHID() error                       { return a.handler.ConnectHID() }
+func (a *App) Disconnect() error                       { return a.handler.Disconnect() }

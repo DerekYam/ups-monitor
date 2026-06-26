@@ -62,6 +62,57 @@ func ParseQ1(raw []byte) (*UPSStatus, error) {
 	return status, nil
 }
 
+// ParseMegaUSB parses the 8-field Mega(USB) status string returned by some
+// MEC0003-based UPSes via USB string descriptors.
+// Example: "(230.0 000.0 231.0 012 50.0 27.2 29.0 00001000"
+func ParseMegaUSB(raw []byte) (*UPSStatus, error) {
+	s := strings.TrimSpace(string(raw))
+	s = strings.TrimPrefix(s, "(")
+	s = strings.TrimSuffix(s, "\r")
+	fields := strings.Fields(s)
+	if len(fields) < 8 {
+		return nil, fmt.Errorf("MegaUSB: expected 8 fields, got %d in %q", len(fields), s)
+	}
+
+	status := &UPSStatus{Timestamp: time.Now()}
+
+	status.InputVoltage, _ = strconv.ParseFloat(fields[0], 64)
+	// fields[1] is usually the input voltage fault/transfer point, not output.
+	status.OutputVoltage, _ = strconv.ParseFloat(fields[2], 64)
+	status.LoadPercent, _ = strconv.Atoi(fields[3])
+	status.InputFreq, _ = strconv.ParseFloat(fields[4], 64)
+	status.BatteryVoltage, _ = strconv.ParseFloat(fields[5], 64)
+	if fields[6] != "--.-" && fields[6] != "@@@@" {
+		status.Temperature, _ = strconv.ParseFloat(fields[6], 64)
+	}
+
+	// SBits are encoded as an 8-character binary string, e.g. "00001000".
+	// Character 0 = UtilityFail, 1 = BatteryLow, 2 = BypassActive,
+	// 3 = UPSFailed, 4 = UPSType(online), 5 = TestInProgress,
+	// 6 = ShutdownActive, 7 = BeeperOn.
+	if len(fields[7]) == 8 {
+		b := uint8(0)
+		for i := 0; i < 8; i++ {
+			if fields[7][i] == '1' {
+				b |= 1 << i
+			}
+		}
+		status.SBits = parseSBits(b)
+	}
+
+	status.UtilityFail = status.SBits.UtilityFail
+	status.LineStatus = 1
+	if status.UtilityFail {
+		status.LineStatus = 0
+		status.BatteryStatus = 2
+	} else if status.BatteryVoltage > 0 {
+		status.BatteryStatus = 1
+		status.IsCharging = true
+	}
+
+	return status, nil
+}
+
 // ParseF parses F command response: "#COMPANY  MODEL   VERSION"
 func ParseF(raw []byte) (manufacturer, model, version string, err error) {
 	s := strings.TrimSpace(string(raw))

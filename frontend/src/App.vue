@@ -12,6 +12,7 @@
           :portName="portName"
           :ports="ports"
           @connect="onConnect"
+          @connect-hid="onConnectHID"
           @disconnect="onDisconnect"
         />
       </main>
@@ -27,7 +28,7 @@ import { useUPSData } from './composables/useUPSData'
 
 const {
   status, activeAlerts, recentEvents, connected, portName, ports,
-  startPolling, stopPolling, connect, disconnect, loadPorts,
+  startPolling, stopPolling, connect, connectHID, disconnect, loadPorts,
 } = useUPSData()
 
 onMounted(() => {
@@ -38,6 +39,9 @@ onUnmounted(() => stopPolling())
 
 function onConnect(payload: { port: string; baud: number }) {
   connect(payload.port, payload.baud)
+}
+function onConnectHID() {
+  connectHID()
 }
 function onDisconnect() {
   disconnect()

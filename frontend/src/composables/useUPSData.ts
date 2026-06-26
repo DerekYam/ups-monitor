@@ -22,7 +22,7 @@ export function useUPSData() {
   async function fetchDashboard() {
     try {
       const data = await window.go.main.App.GetDashboard()
-      status.value = data.status
+      status.value = (data.status as UPSStatus | null) ?? null
       activeAlerts.value = data.activeAlerts || []
       recentEvents.value = data.recentEvents || []
       connected.value = data.connected
@@ -40,12 +40,23 @@ export function useUPSData() {
     }
   }
 
+  async function connectHID() {
+    try {
+      await window.go.main.App.ConnectHID()
+      startPolling()
+    } catch (e: any) {
+      console.error('ConnectHID error:', e)
+      window.alert('HID 连接失败:\n' + (e?.message || String(e)))
+    }
+  }
+
   async function connect(port: string, baud: number) {
     try {
       await window.go.main.App.Connect(port, baud)
       startPolling()
-    } catch (e) {
+    } catch (e: any) {
       console.error('Connect error:', e)
+      window.alert('串口连接失败:\n' + (e?.message || String(e)))
     }
   }
 
@@ -59,5 +70,5 @@ export function useUPSData() {
     }
   }
 
-  return { status, activeAlerts, recentEvents, connected, portName, ports, startPolling, stopPolling, connect, disconnect, loadPorts }
+  return { status, activeAlerts, recentEvents, connected, portName, ports, startPolling, stopPolling, connect, connectHID, disconnect, loadPorts }
 }

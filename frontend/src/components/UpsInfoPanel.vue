@@ -15,6 +15,10 @@
         <td class="value primary">{{ status?.model || '--' }}</td>
       </tr>
       <tr>
+        <td class="label">类型 / UPS Type</td>
+        <td class="value primary">{{ status != null ? (status.upstype ? '在线式 / Online' : '后备式 / Standby') : '--' }}</td>
+      </tr>
+      <tr>
         <td class="label">电池运行时间 / Time on Battery</td>
         <td class="value dim">-- : -- : --</td>
       </tr>

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"time"
 
+	"ups-monitor/driver/hid"
 	"ups-monitor/protocol"
 	"ups-monitor/repository"
 	"ups-monitor/serial"
@@ -27,10 +28,11 @@ type AlertPage struct {
 }
 
 type Handler struct {
-	ctx    context.Context
-	poller *service.Poller
-	db     *sql.DB
-	cancel context.CancelFunc
+	ctx       context.Context
+	poller    *service.Poller
+	hidPoller *service.HIDPoller
+	db        *sql.DB
+	cancel    context.CancelFunc
 }
 
 func NewHandler() *Handler {
@@ -47,20 +49,35 @@ func (h *Handler) SetDB(db *sql.DB) {
 }
 
 func (h *Handler) GetDashboard() *DashboardResponse {
-	if h.poller == nil || h.db == nil {
+	if h.db == nil {
 		return &DashboardResponse{Connected: false}
 	}
 
 	alerts, _ := repository.GetActiveAlerts(h.db)
 	events, _ := repository.GetRecentAlerts(h.db, 5)
 
-	return &DashboardResponse{
-		Status:       h.poller.LatestStatus(),
-		ActiveAlerts: alerts,
-		RecentEvents: events,
-		Connected:    h.poller.Connected(),
-		PortName:     h.poller.PortName(),
+	// Try HID poller first, then serial poller
+	if h.hidPoller != nil {
+		return &DashboardResponse{
+			Status:       h.hidPoller.LatestStatus(),
+			ActiveAlerts: alerts,
+			RecentEvents: events,
+			Connected:    h.hidPoller.Connected(),
+			PortName:     h.hidPoller.PortName(),
+		}
 	}
+
+	if h.poller != nil {
+		return &DashboardResponse{
+			Status:       h.poller.LatestStatus(),
+			ActiveAlerts: alerts,
+			RecentEvents: events,
+			Connected:    h.poller.Connected(),
+			PortName:     h.poller.PortName(),
+		}
+	}
+
+	return &DashboardResponse{Connected: false}
 }
 
 func (h *Handler) GetHistory(hours int) []protocol.UPSStatus {
@@ -124,10 +141,50 @@ func (h *Handler) Connect(port string, baud int) error {
 }
 
 func (h *Handler) Disconnect() error {
+	if h.hidPoller != nil {
+		h.hidPoller.Stop()
+		h.hidPoller = nil
+	}
 	if h.poller != nil {
 		h.poller.Stop()
 		h.poller = nil
 	}
+	return nil
+}
+
+func (h *Handler) ConnectHID() error {
+	// Stop any existing connection
+	if h.hidPoller != nil {
+		h.hidPoller.Stop()
+		h.hidPoller = nil
+	}
+	if h.poller != nil {
+		h.poller.Stop()
+		h.poller = nil
+	}
+
+	d, err := hid.OpenUPS()
+	if err != nil {
+		return err
+	}
+
+	// Re-open DB if needed
+	if h.db == nil {
+		db, err := repository.NewDB("ups_monitor.db")
+		if err != nil {
+			d.Close()
+			return err
+		}
+		h.db = db
+	}
+
+	// Create fresh context if previous was canceled
+	if h.ctx.Err() != nil {
+		h.ctx, h.cancel = context.WithCancel(context.Background())
+	}
+
+	h.hidPoller = service.NewHIDPoller(d)
+	h.hidPoller.Start(h.ctx)
 	return nil
 }
 

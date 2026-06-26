@@ -12,6 +12,9 @@
 
     <!-- Connect controls -->
     <div class="connect-controls">
+      <button v-if="!connected" class="btn-hid" @click="onConnectHID">
+        🔌 Connect HID
+      </button>
       <span class="port-label">COM:</span>
       <select v-model="localPort" class="port-select">
         <option value="">选择端口...</option>
@@ -38,6 +41,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   (e: 'connect', payload: { port: string; baud: number }): void
+  (e: 'connect-hid'): void
   (e: 'disconnect'): void
 }>()
 
@@ -85,6 +89,9 @@ const indicators = computed(() => {
 function onConnect() {
   if (!localPort.value) return
   emit('connect', { port: localPort.value, baud: 2400 })
+}
+function onConnectHID() {
+  emit('connect-hid')
 }
 function onDisconnect() {
   emit('disconnect')
