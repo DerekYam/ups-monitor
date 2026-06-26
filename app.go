@@ -8,22 +8,27 @@ import (
 type App struct {
 	ctx     context.Context
 	handler *api.Handler
+	version string
 }
 
-func NewApp() *App {
+func NewApp(version string) *App {
 	return &App{
 		handler: api.NewHandler(),
+		version: version,
 	}
 }
 
 func (a *App) Startup(ctx context.Context) {
 	a.ctx = ctx
-	a.handler.Startup(ctx)
+	a.handler.Startup(ctx, a.version)
 }
 
 func (a *App) Shutdown(ctx context.Context) {
 	a.handler.Shutdown()
 }
+
+// Ctx returns the app context, used by the system tray.
+func (a *App) Ctx() context.Context { return a.ctx }
 
 // Bindings — expose to frontend
 func (a *App) GetDashboard() *api.DashboardResponse { return a.handler.GetDashboard() }

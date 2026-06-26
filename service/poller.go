@@ -45,7 +45,7 @@ func (p *Poller) Start(ctx context.Context) {
 		}
 	}
 
-	repository.CleanOldData(p.db)
+	StartMaintenance(ctx, p.db)
 
 	go func() {
 		// Initial batch: read static info

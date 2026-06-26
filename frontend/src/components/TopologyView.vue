@@ -1,6 +1,6 @@
 <template>
   <div class="topology">
-    <svg :viewBox="`0 0 ${svgW} ${svgH}`" class="topo-svg">
+    <svg xmlns="http://www.w3.org/2000/svg" :viewBox="`0 0 ${svgW} ${svgH}`" class="topo-svg">
       <defs>
         <!-- Dot-grid background pattern -->
         <pattern id="dot-grid" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -39,21 +39,23 @@
       <!-- ============================================= -->
       <!-- TOP STATUS CHIPS (meter-card style)           -->
       <!-- ============================================= -->
+      <!-- Topology elements centered as a group -->
+      <g transform="translate(75, 0)">
       <g font-family="'Consolas','Courier New',monospace">
         <!-- Chip 1: Voltage Rating -->
-        <rect x="20" y="12" width="320" height="52" rx="6" fill="#fff" stroke="#dce3ed" stroke-width="1" filter="url(#shadow)"/>
-        <text x="28" y="28" font-size="11" fill="#616161" font-weight="500" font-family="'Segoe UI','Roboto',sans-serif">VOLTAGE RATING</text>
-        <text x="28" y="52" font-size="22" fill="#1565C0" font-weight="700">{{ fmtRated(status?.ratedVoltage) }}<tspan font-size="12" fill="#9E9E9E"> Vac</tspan></text>
+        <rect x="20" y="14" width="300" height="46" rx="6" fill="#fff" stroke="#dce3ed" stroke-width="1" filter="url(#shadow)"/>
+        <text x="170" y="27" text-anchor="middle" font-size="10" fill="#616161" font-weight="500" font-family="'Segoe UI','Roboto',sans-serif">VOLTAGE RATING</text>
+        <text x="170" y="47" text-anchor="middle" font-size="19" fill="#1565C0" font-weight="700">{{ fmtRated(status?.ratedVoltage) }}<tspan font-size="11" fill="#9E9E9E"> Vac</tspan></text>
 
         <!-- Chip 2: Frequency Rating -->
-        <rect x="370" y="12" width="320" height="52" rx="6" fill="#fff" stroke="#dce3ed" stroke-width="1" filter="url(#shadow)"/>
-        <text x="378" y="28" font-size="11" fill="#616161" font-weight="500" font-family="'Segoe UI','Roboto',sans-serif">FREQUENCY RATING</text>
-        <text x="378" y="52" font-size="22" fill="#1565C0" font-weight="700">{{ fmtRated(status?.ratedFrequency) }}<tspan font-size="12" fill="#9E9E9E"> Hz</tspan></text>
+        <rect x="350" y="14" width="300" height="46" rx="6" fill="#fff" stroke="#dce3ed" stroke-width="1" filter="url(#shadow)"/>
+        <text x="500" y="27" text-anchor="middle" font-size="10" fill="#616161" font-weight="500" font-family="'Segoe UI','Roboto',sans-serif">FREQUENCY RATING</text>
+        <text x="500" y="47" text-anchor="middle" font-size="19" fill="#1565C0" font-weight="700">{{ fmtRated(status?.ratedFrequency) }}<tspan font-size="11" fill="#9E9E9E"> Hz</tspan></text>
 
         <!-- Chip 3: Battery Voltage -->
-        <rect x="720" y="12" width="320" height="52" rx="6" fill="#fff" stroke="#dce3ed" stroke-width="1" filter="url(#shadow)"/>
-        <text x="728" y="28" font-size="11" fill="#616161" font-weight="500" font-family="'Segoe UI','Roboto',sans-serif">BATTERY VOLTAGE</text>
-        <text x="728" y="52" font-size="22" fill="#059669" font-weight="700">{{ fmtRated(status?.ratedBattVoltage) }}<tspan font-size="12" fill="#9E9E9E"> Vdc</tspan></text>
+        <rect x="680" y="14" width="300" height="46" rx="6" fill="#fff" stroke="#dce3ed" stroke-width="1" filter="url(#shadow)"/>
+        <text x="830" y="27" text-anchor="middle" font-size="10" fill="#616161" font-weight="500" font-family="'Segoe UI','Roboto',sans-serif">BATTERY VOLTAGE</text>
+        <text x="830" y="47" text-anchor="middle" font-size="19" fill="#059669" font-weight="700">{{ fmtRated(status?.ratedBattVoltage) }}<tspan font-size="11" fill="#9E9E9E"> Vdc</tspan></text>
       </g>
 
       <!-- ============================================= -->
@@ -100,12 +102,12 @@
       <!-- 2) Rectifier → Inverter -->
       <g>
         <line x1="335" y1="145" x2="490" y2="145"
-          :stroke="isActive && !isBattery ? '#2563eb' : (isBattery ? '#059669' : '#cbd5e1')"
-          :stroke-dasharray="isActive ? 'none' : '4 4'"
+          :stroke="showDcBus ? '#2563eb' : '#cbd5e1'"
+          :stroke-dasharray="showDcBus ? 'none' : '4 4'"
           stroke-width="2.5" stroke-linecap="round"
-          :marker-end="isActive && !isBattery ? 'url(#arr-ac)' : (isBattery ? 'url(#arr-dc)' : 'url(#arr-off)')" />
-        <circle cx="335" cy="145" r="3" :fill="isActive ? '#2563eb' : '#cbd5e1'" />
-        <circle cx="490" cy="145" r="3" :fill="isActive ? '#2563eb' : '#cbd5e1'" />
+          :marker-end="showDcBus ? 'url(#arr-ac)' : 'url(#arr-off)'" />
+        <circle cx="335" cy="145" r="3" :fill="showDcBus ? '#2563eb' : '#cbd5e1'" />
+        <circle cx="490" cy="145" r="3" :fill="showDcBus ? '#2563eb' : '#cbd5e1'" />
       </g>
 
       <!-- 3) Inverter → AC Out -->
@@ -172,11 +174,11 @@
         </circle>
       </g>
 
-      <g v-if="isActive">
-        <circle r="2" :fill="isBattery ? '#6ee7b7' : '#93c5fd'">
+      <g v-if="showDcBus">
+        <circle r="2" fill="#93c5fd">
           <animateMotion dur="0.9s" repeatCount="indefinite" path="M 338 145 L 487 145" />
         </circle>
-        <circle r="1.4" :fill="isBattery ? '#a7f3d0' : '#bfdbfe'">
+        <circle r="1.4" fill="#bfdbfe">
           <animateMotion dur="0.9s" repeatCount="indefinite" begin="0.3s" path="M 338 145 L 487 145" />
         </circle>
       </g>
@@ -241,22 +243,22 @@
       <!-- ---- RECTIFIER ---- -->
       <g font-family="'Fira Code','SF Mono',monospace">
         <rect x="195" y="105" width="140" height="80" rx="7" fill="#ffffff"
-          :stroke="isActive ? '#d97706' : '#dce3ed'" stroke-width="1.5" filter="url(#shadow)" />
-        <rect x="195" y="105" width="140" height="3" rx="1.5" :fill="isActive ? '#d97706' : '#dce3ed'" />
+          :stroke="showDcBus ? '#d97706' : '#dce3ed'" stroke-width="1.5" filter="url(#shadow)" />
+        <rect x="195" y="105" width="140" height="3" rx="1.5" :fill="showDcBus ? '#d97706' : '#dce3ed'" />
         <text x="265" y="120" text-anchor="middle" font-size="8" font-weight="700"
-          :fill="isActive ? '#d97706' : '#94a3b8'">RECTIFIER</text>
+          :fill="showDcBus ? '#d97706' : '#94a3b8'">RECTIFIER</text>
         <text x="265" y="127" text-anchor="middle" font-size="6"
-          :fill="isActive ? '#92400e' : '#cbd5e1'">AC → DC</text>
-        <g :stroke="isActive ? '#d97706' : '#cbd5e1'" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          :fill="showDcBus ? '#92400e' : '#cbd5e1'">AC → DC</text>
+        <g :stroke="showDcBus ? '#d97706' : '#cbd5e1'" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M 215 153 Q 219 147 223 153 Q 227 159 231 153" />
           <polygon points="240,138 260,153 240,168"
-            :fill="isActive ? 'rgba(217,119,6,0.08)' : 'transparent'"
-            :stroke="isActive ? '#d97706' : '#cbd5e1'" />
+            :fill="showDcBus ? 'rgba(217,119,6,0.08)' : 'transparent'"
+            :stroke="showDcBus ? '#d97706' : '#cbd5e1'" />
           <line x1="260" y1="138" x2="260" y2="168" />
           <line x1="270" y1="144" x2="298" y2="144" />
           <line x1="270" y1="162" x2="298" y2="162" />
-          <text x="303" y="148" font-size="7" :fill="isActive ? '#059669' : '#94a3b8'" stroke="none" font-weight="700">+</text>
-          <text x="303" y="166" font-size="7" :fill="isActive ? '#94a3b8' : '#cbd5e1'" stroke="none">−</text>
+          <text x="303" y="148" font-size="7" :fill="showDcBus ? '#059669' : '#94a3b8'" stroke="none" font-weight="700">+</text>
+          <text x="303" y="166" font-size="7" :fill="showDcBus ? '#94a3b8' : '#cbd5e1'" stroke="none">−</text>
         </g>
       </g>
 
@@ -352,6 +354,7 @@
           v-if="status">{{ Math.round(status.capacity) }}%</text>
         <text x="440" y="378" text-anchor="middle" font-size="9" font-weight="700" fill="#cbd5e1" v-else>--%</text>
       </g>
+      </g>
 
       <!-- ============================================= -->
       <!-- MODE INDICATOR BAR                            -->
@@ -394,6 +397,7 @@ const battActive = computed(() => props.status && (props.status.batteryStatus ==
 const showAcCable = computed(() => isActive.value && !isBattery.value)
 const showChargeCable = computed(() => isActive.value && isAc.value)
 const showOutputCable = computed(() => isActive.value)
+const showDcBus = computed(() => isAc.value)
 
 const isChargingVisible = computed(() => props.status?.isCharging === true)
 

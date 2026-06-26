@@ -3,6 +3,9 @@
     <!-- Topology (full width) -->
     <TopologyView :status="status" />
 
+    <!-- UPS Information -->
+    <UpsInfoPanel :status="status" />
+
     <!-- Metering Grid -->
     <DigitalGauges :status="status" />
 
@@ -19,6 +22,7 @@ import type { UPSStatus, AlertEvent } from '../types/ups'
 import TopologyView from '../components/TopologyView.vue'
 import EventLog from '../components/EventLog.vue'
 import DigitalGauges from '../components/DigitalGauges.vue'
+import UpsInfoPanel from '../components/UpsInfoPanel.vue'
 import StatusIndicators from '../components/StatusIndicators.vue'
 
 defineProps<{

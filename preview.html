@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>UPS Monitor — 主界面预览</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+  background: #F5F5F5; color: #424242;
+}
+.app-shell {
+  display: flex; flex-direction: column; height: 100vh;
+}
+/* ===== TOP HEADER ===== */
+.top-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; height: 40px;
+  background: #FFFFFF; border-bottom: 1px solid #E0E0E0;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  flex-shrink: 0;
+}
+.header-title { font-weight: 700; color: #1565C0; font-size: 14px; letter-spacing: 0.3px; }
+.connection-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 10px;
+  background: #E8F5E9; color: #2E7D32;
+  font-size: 11px; font-weight: 600;
+}
+.status-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #43A047;
+  box-shadow: 0 0 0 0 rgba(67, 160, 71, 0.5);
+  animation: pulse-dot 1.8s infinite;
+}
+@keyframes pulse-dot {
+  0% { box-shadow: 0 0 0 0 rgba(67, 160, 71, 0.5); }
+  70% { box-shadow: 0 0 0 6px rgba(67, 160, 71, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(67, 160, 71, 0); }
+}
+
+/* ===== BODY ===== */
+.app-body { display: flex; flex: 1; overflow: hidden; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 168px; min-width: 168px;
+  background: #FFFFFF;
+  border-right: 1px solid #E0E0E0;
+  padding: 8px 0;
+  display: flex; flex-direction: column;
+  flex-shrink: 0;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 18px;
+  color: #757575; text-decoration: none;
+  font-size: 13px; font-weight: 500;
+  cursor: default;
+}
+.nav-item:hover { background: #F5F5F5; color: #424242; }
+.nav-item.active { color: #1565C0; background: #E3F2FD; border-right: 3px solid #1565C0; }
+.nav-svg { flex-shrink: 0; display: block; }
+
+/* ===== CONTENT ===== */
+.app-content { flex: 1; overflow-y: auto; padding: 16px; }
+
+/* ===== MONITORING PAGE ===== */
+.monitoring-page { display: flex; flex-direction: column; gap: 10px; }
+
+/* ===== CARDS ===== */
+.card {
+  background: #FFFFFF;
+  border: 1px solid #E0E0E0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.card-title {
+  font-size: 11px; color: #757575;
+  letter-spacing: 0.5px; margin-bottom: 8px;
+}
+
+/* ===== METERING GRID ===== */
+.metering-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+.meter-card {
+  background: #FFFFFF;
+  border: 1px solid #E0E0E0;
+  border-radius: 6px;
+  padding: 10px 8px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  transition: box-shadow 0.2s;
+}
+.meter-label {
+  font-size: 11px; color: #616161;
+  letter-spacing: 0.3px; margin-bottom: 6px; font-weight: 500;
+  white-space: nowrap;
+}
+.meter-row { display: flex; align-items: baseline; justify-content: center; gap: 4px; }
+.meter-value {
+  font-size: 22px; font-weight: 700;
+  font-variant-numeric: tabular-nums; line-height: 1.1;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+.meter-unit { font-size: 11px; color: #9E9E9E; }
+
+/* ===== UPS INFO BAR ===== */
+.ups-info-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.ups-info-item {
+  background: #FFFFFF;
+  border: 1px solid #E0E0E0;
+  border-radius: 6px;
+  padding: 10px 8px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.ups-info-label {
+  font-size: 10px; color: #757575;
+  letter-spacing: 0.3px; margin-bottom: 5px;
+  font-weight: 500; white-space: nowrap;
+}
+.ups-info-value {
+  font-size: 15px; font-weight: 700; color: #1565C0;
+  font-family: 'Consolas', 'Courier New', monospace;
+  white-space: nowrap;
+}
+
+/* ===== STATUS INDICATORS ===== */
+.status-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #FFFFFF; border: 1px solid #E0E0E0;
+  border-radius: 8px; padding: 8px 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.indicators { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ind-pill {
+  display: flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 4px;
+  background: #FAFAFA; border: 1px solid transparent;
+  opacity: 0.55; transition: all 0.25s ease;
+}
+.ind-pill.active {
+  background: #FFFFFF; border-color: currentColor;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.10);
+  opacity: 1; transform: translateY(-1px);
+}
+.ind-icon { display: block; flex-shrink: 0; }
+.ind-pill > svg { display: block; flex-shrink: 0; }
+.ind-label { font-size: 11px; font-weight: 600; white-space: nowrap; }
+.protocol-badge {
+  padding: 3px 10px; border-radius: 10px;
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.proto-hid { background: #F3E5F5; color: #7B1FA2; border: 1px solid #CE93D8; }
+
+/* ===== EVENT LOG ===== */
+.log-lines {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 11px; line-height: 1.7;
+}
+.log-empty { color: #BDBDBD; text-align: center; padding: 12px; }
+.log-line { padding: 1px 0; }
+.log-time { color: #BDBDBD; margin-right: 12px; }
+.log-msg { color: #616161; }
+.log-line.level-critical .log-msg { color: #E53935; font-weight: 500; }
+.log-line.level-warning .log-msg { color: #FB8C00; }
+.log-line.level-info .log-msg { color: #43A047; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- ===== TOP HEADER ===== -->
+  <header class="top-header">
+    <div class="header-title">UPS Monitor</div>
+    <div class="connection-badge">
+      <span class="status-dot"></span>
+      <span class="status-text">COM3 [HID-MegaUSB]</span>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <!-- ===== SIDEBAR ===== -->
+    <nav class="sidebar">
+      <a class="nav-item active">
+        <svg xmlns="http://www.w3.org/2000/svg" class="nav-svg" viewBox="0 0 20 20" width="18" height="18"><path fill="currentColor" d="M10 2L2 8v10h6v-6h4v6h6V8z"/></svg>
+        Monitoring
+      </a>
+      <a class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" class="nav-svg" viewBox="0 0 20 20" width="18" height="18"><path fill="currentColor" d="M3 3h14v2H3zm0 4h14v2H3zm0 4h14v2H3zm0 4h10v2H3z"/></svg>
+        Log
+      </a>
+    </nav>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="app-content">
+      <div class="monitoring-page">
+
+        <!-- ===== TOPOLOGY (full width) ===== -->
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 565" width="100%" style="display:block;border-radius:12px;background:#f4f7fb;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+          <defs>
+            <pattern id="grid" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+              <circle cx="1.5" cy="1.5" r="0.5" fill="#dce3ed" />
+            </pattern>
+            <linearGradient id="load-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#059669"/>
+              <stop offset="45%" stop-color="#059669"/>
+              <stop offset="70%" stop-color="#d97706"/>
+              <stop offset="90%" stop-color="#ea580c"/>
+              <stop offset="100%" stop-color="#dc2626"/>
+            </linearGradient>
+            <marker id="arr-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 Z" fill="#2563eb"/>
+            </marker>
+            <marker id="arr-dc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 Z" fill="#059669"/>
+            </marker>
+            <marker id="arr-bypass" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 Z" fill="#7c3aed"/>
+            </marker>
+            <marker id="arr-off" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 Z" fill="#cbd5e1"/>
+            </marker>
+            <filter id="shadow">
+              <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.06"/>
+            </filter>
+          </defs>
+
+          <rect x="0" y="0" width="1150" height="565" fill="#f4f7fb" rx="12"/>
+          <rect x="0" y="0" width="1150" height="565" fill="url(#grid)" rx="12"/>
+
+          <!-- Topology elements centered as a group -->
+          <g transform="translate(75, 0)">
+          <!-- Top chips — meter card style -->
+          <g font-family="'Consolas','Courier New',monospace">
+            <!-- Chip 1 -->
+            <rect x="20" y="14" width="300" height="46" rx="6" fill="#fff" stroke="#dce3ed" stroke-width="1" filter="url(#shadow)"/>
+            <text x="170" y="27" text-anchor="middle" font-size="10" fill="#616161" font-weight="500" font-family="'Segoe UI','Roboto',sans-serif">VOLTAGE RATING</text>
+            <text x="170" y="47" text-anchor="middle" font-size="19" fill="#1565C0" font-weight="700" font-family="'Consolas','Courier New',monospace">230.0<tspan font-size="11" fill="#9E9E9E" font-family="'Consolas','Courier New',monospace"> Vac</tspan></text>
+
+            <!-- Chip 2 -->
+            <rect x="350" y="14" width="300" height="46" rx="6" fill="#fff" stroke="#dce3ed" stroke-width="1" filter="url(#shadow)"/>
+            <text x="500" y="27" text-anchor="middle" font-size="10" fill="#616161" font-weight="500" font-family="'Segoe UI','Roboto',sans-serif">FREQUENCY RATING</text>
+            <text x="500" y="47" text-anchor="middle" font-size="19" fill="#1565C0" font-weight="700" font-family="'Consolas','Courier New',monospace">50.0<tspan font-size="11" fill="#9E9E9E" font-family="'Consolas','Courier New',monospace"> Hz</tspan></text>
+
+            <!-- Chip 3 -->
+            <rect x="680" y="14" width="300" height="46" rx="6" fill="#fff" stroke="#dce3ed" stroke-width="1" filter="url(#shadow)"/>
+            <text x="830" y="27" text-anchor="middle" font-size="10" fill="#616161" font-weight="500" font-family="'Segoe UI','Roboto',sans-serif">BATTERY VOLTAGE</text>
+            <text x="830" y="47" text-anchor="middle" font-size="19" fill="#059669" font-weight="700" font-family="'Consolas','Courier New',monospace">24.0<tspan font-size="11" fill="#9E9E9E" font-family="'Consolas','Courier New',monospace"> Vdc</tspan></text>
+          </g>
+
+          <!-- Bypass -->
+          <g font-family="'Fira Code','SF Mono',monospace">
+            <path d="M 65 115 L 65 78 L 815 78 L 815 115" fill="none" stroke="#cbd5e1" stroke-dasharray="4 4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-off)"/>
+            <circle cx="65" cy="78" r="3" fill="#cbd5e1"/>
+            <circle cx="815" cy="78" r="3" fill="#cbd5e1"/>
+            <rect x="370" y="70" width="54" height="16" rx="3" fill="#eef2f6" stroke="#dce3ed" stroke-width="0.5"/>
+            <text x="397" y="81" text-anchor="middle" font-size="8" font-weight="700" fill="#94a3b8">BYPASS</text>
+          </g>
+
+          <!-- Cables -->
+          <line x1="105" y1="145" x2="195" y2="145" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arr-ac)"/>
+          <circle cx="105" cy="145" r="3" fill="#2563eb"/><circle cx="195" cy="145" r="3" fill="#2563eb"/>
+          <line x1="335" y1="145" x2="490" y2="145" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arr-ac)"/>
+          <circle cx="335" cy="145" r="3" fill="#2563eb"/><circle cx="490" cy="145" r="3" fill="#2563eb"/>
+          <line x1="630" y1="145" x2="765" y2="145" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arr-ac)"/>
+          <circle cx="630" cy="145" r="3" fill="#2563eb"/><circle cx="765" cy="145" r="3" fill="#2563eb"/>
+          <path d="M 805 175 L 805 290" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arr-ac)"/>
+          <circle cx="805" cy="175" r="3" fill="#2563eb"/><circle cx="805" cy="290" r="3" fill="#2563eb"/>
+          <path d="M 265 185 L 265 270 L 440 270 L 440 310" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-dc)"/>
+          <circle cx="265" cy="185" r="3" fill="#059669"/><circle cx="265" cy="270" r="2" fill="#059669"/>
+          <circle cx="440" cy="270" r="2" fill="#059669"/><circle cx="440" cy="310" r="3" fill="#059669"/>
+          <path d="M 440 386 L 440 270 L 560 270 L 560 190" fill="none" stroke="#cbd5e1" stroke-dasharray="4 4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-off)"/>
+          <circle cx="440" cy="386" r="3" fill="#cbd5e1"/><circle cx="440" cy="270" r="2" fill="#cbd5e1"/>
+          <circle cx="560" cy="270" r="2" fill="#cbd5e1"/><circle cx="560" cy="190" r="3" fill="#cbd5e1"/>
+
+          <!-- AC INPUT -->
+          <g font-family="'Fira Code','SF Mono',monospace">
+            <rect x="25" y="115" width="80" height="60" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.5" filter="url(#shadow)"/>
+            <rect x="25" y="115" width="80" height="3" rx="1.5" fill="#2563eb"/>
+            <g stroke="#2563eb" fill="none" stroke-width="1.5" stroke-linecap="round">
+              <path d="M 45 143 Q 50 136 55 143 Q 60 150 65 143"/>
+              <line x1="40" y1="150" x2="70" y2="150" stroke-width="0.5" opacity="0.3"/>
+            </g>
+            <text x="65" y="168" text-anchor="middle" font-size="8" font-weight="700" fill="#2563eb">AC INPUT</text>
+          </g>
+
+          <!-- RECTIFIER -->
+          <g font-family="'Fira Code','SF Mono',monospace">
+            <rect x="195" y="105" width="140" height="80" rx="7" fill="#fff" stroke="#d97706" stroke-width="1.5" filter="url(#shadow)"/>
+            <rect x="195" y="105" width="140" height="3" rx="1.5" fill="#d97706"/>
+            <text x="265" y="120" text-anchor="middle" font-size="8" font-weight="700" fill="#d97706">RECTIFIER</text>
+            <text x="265" y="127" text-anchor="middle" font-size="6" fill="#92400e">AC → DC</text>
+            <g stroke="#d97706" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 215 153 Q 219 147 223 153 Q 227 159 231 153"/>
+              <polygon points="240,138 260,153 240,168" fill="rgba(217,119,6,0.08)" stroke="#d97706"/>
+              <line x1="260" y1="138" x2="260" y2="168"/>
+              <line x1="270" y1="144" x2="298" y2="144"/><line x1="270" y1="162" x2="298" y2="162"/>
+              <text x="303" y="148" font-size="7" fill="#059669" stroke="none" font-weight="700">+</text>
+              <text x="303" y="166" font-size="7" fill="#94a3b8" stroke="none">−</text>
+            </g>
+          </g>
+
+          <!-- INVERTER -->
+          <g font-family="'Fira Code','SF Mono',monospace">
+            <rect x="490" y="105" width="140" height="80" rx="7" fill="#fff" stroke="#059669" stroke-width="1.5" filter="url(#shadow)"/>
+            <rect x="490" y="105" width="140" height="3" rx="1.5" fill="#059669"/>
+            <text x="560" y="120" text-anchor="middle" font-size="8" font-weight="700" fill="#059669">INVERTER</text>
+            <text x="560" y="127" text-anchor="middle" font-size="6" fill="#065f46">DC → AC</text>
+            <g stroke="#059669" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="510" y1="144" x2="525" y2="144"/><line x1="510" y1="162" x2="525" y2="162"/>
+              <text x="505" y="148" font-size="7" fill="#059669" stroke="none" font-weight="700">+</text>
+              <text x="505" y="166" font-size="7" fill="#94a3b8" stroke="none">−</text>
+              <path d="M 533 138 L 533 153 L 540 153"/><path d="M 533 168 L 533 153"/>
+              <line x1="528" y1="138" x2="538" y2="138"/><line x1="528" y1="168" x2="538" y2="168"/>
+              <path d="M 558 153 Q 567 142 577 153 Q 587 164 596 153" stroke-width="1.5"/>
+              <line x1="550" y1="153" x2="605" y2="153" stroke-width="0.5" opacity="0.3"/>
+            </g>
+          </g>
+
+          <!-- AC OUTPUT -->
+          <g font-family="'Fira Code','SF Mono',monospace">
+            <rect x="765" y="115" width="80" height="60" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.5" filter="url(#shadow)"/>
+            <rect x="765" y="115" width="80" height="3" rx="1.5" fill="#2563eb"/>
+            <g stroke="#2563eb" fill="none" stroke-width="1.5" stroke-linecap="round">
+              <path d="M 785 143 Q 790 136 795 143 Q 800 150 805 143"/>
+              <line x1="780" y1="150" x2="810" y2="150" stroke-width="0.5" opacity="0.3"/>
+              <path d="M 815 148 L 820 143 L 815 138" stroke-width="1.2"/>
+            </g>
+            <text x="805" y="168" text-anchor="middle" font-size="8" font-weight="700" fill="#2563eb">AC OUTPUT</text>
+          </g>
+
+          <!-- LOAD METER -->
+          <g font-family="'Fira Code','SF Mono',monospace">
+            <rect x="765" y="290" width="110" height="170" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.5" filter="url(#shadow)"/>
+            <rect x="765" y="290" width="110" height="3" rx="1.5" fill="#2563eb"/>
+            <text x="820" y="308" text-anchor="middle" font-size="8" font-weight="600" fill="#94a3b8">LOAD</text>
+            <text x="820" y="342" text-anchor="middle" font-size="30" font-weight="700" fill="#0f172a">85<tspan font-size="14" fill="#94a3b8">%</tspan></text>
+            <rect x="795" y="358" width="8" height="82" rx="3" fill="#eef2f6"/>
+            <rect x="795" y="375" width="8" height="65" rx="3" fill="url(#load-grad)"/>
+            <g stroke="#dce3ed" stroke-width="0.5">
+              <line x1="807" y1="358" x2="813" y2="358"/><line x1="807" y1="378" x2="813" y2="378"/>
+              <line x1="807" y1="398" x2="813" y2="398"/><line x1="807" y1="418" x2="813" y2="418"/>
+              <line x1="807" y1="438" x2="813" y2="438"/>
+            </g>
+            <g font-size="6" fill="#94a3b8">
+              <text x="817" y="361">100</text><text x="817" y="381">75</text>
+              <text x="817" y="401">50</text><text x="817" y="421">25</text><text x="817" y="441">0</text>
+            </g>
+          </g>
+
+          <!-- BATTERY -->
+          <g font-family="'Fira Code','SF Mono',monospace">
+            <rect x="360" y="310" width="160" height="76" rx="7" fill="#fff" stroke="#059669" stroke-width="1.5" filter="url(#shadow)"/>
+            <rect x="360" y="310" width="160" height="3" rx="1.5" fill="#059669"/>
+            <text x="440" y="330" text-anchor="middle" font-size="8" font-weight="700" fill="#059669">BATTERY</text>
+            <g>
+              <rect x="398" y="340" width="52" height="22" rx="4" fill="none" stroke="#059669" stroke-width="1.5"/>
+              <rect x="450" y="346" width="5" height="10" rx="1.5" fill="#059669"/>
+              <rect x="401" y="343" width="35" height="16" rx="2" fill="#059669"/>
+              <polygon points="418,341 412,350 420,350 415,359" fill="#fff"/>
+            </g>
+            <text x="440" y="378" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">85%</text>
+          </g>
+
+          </g>
+
+          <!-- ========== MODE BAR ========== -->
+          <g font-family="'Fira Code','SF Mono',monospace">
+            <rect x="20" y="510" width="1110" height="26" rx="7" fill="#fff" stroke="#dce3ed" stroke-width="1" filter="url(#shadow)"/>
+            <circle cx="40" cy="523" r="4" fill="#2563eb"/>
+            <circle cx="40" cy="523" r="7" fill="#2563eb" opacity="0.2"/>
+            <text x="56" y="526" fill="#2563eb" font-size="10" font-weight="600">ACTIVE MODE: AC Power — Grid-Tied Operation</text>
+          </g>
+        </svg>
+
+        <!-- ===== UPS INFO ===== -->
+        <div class="ups-info-bar">
+          <div class="ups-info-item">
+            <div class="ups-info-label">Manufacturer</div>
+            <div class="ups-info-value">APC Inc.</div>
+          </div>
+          <div class="ups-info-item">
+            <div class="ups-info-label">Model</div>
+            <div class="ups-info-value">SMT1500</div>
+          </div>
+          <div class="ups-info-item">
+            <div class="ups-info-label">Version</div>
+            <div class="ups-info-value">v3.2.1</div>
+          </div>
+          <div class="ups-info-item">
+            <div class="ups-info-label">UPS Type</div>
+            <div class="ups-info-value">Online</div>
+          </div>
+        </div>
+
+        <!-- ===== DIGITAL GAUGES ===== -->
+        <div class="metering-grid">
+          <div class="meter-card">
+            <div class="meter-label">Input Voltage</div>
+            <div class="meter-row"><span class="meter-value" style="color:#1565C0">230.0</span><span class="meter-unit">V</span></div>
+          </div>
+          <div class="meter-card">
+            <div class="meter-label">Output Voltage</div>
+            <div class="meter-row"><span class="meter-value" style="color:#1565C0">230.0</span><span class="meter-unit">V</span></div>
+          </div>
+          <div class="meter-card">
+            <div class="meter-label">Input Frequency</div>
+            <div class="meter-row"><span class="meter-value" style="color:#1565C0">50.0</span><span class="meter-unit">Hz</span></div>
+          </div>
+          <div class="meter-card">
+            <div class="meter-label">Temperature</div>
+            <div class="meter-row"><span class="meter-value" style="color:#2E7D32">32.5</span><span class="meter-unit">°C</span></div>
+          </div>
+          <div class="meter-card">
+            <div class="meter-label">Load</div>
+            <div class="meter-row"><span class="meter-value" style="color:#F9A825">85</span><span class="meter-unit">%</span></div>
+          </div>
+          <div class="meter-card">
+            <div class="meter-label">Battery Capacity</div>
+            <div class="meter-row"><span class="meter-value" style="color:#2E7D32">85</span><span class="meter-unit">%</span></div>
+          </div>
+        </div>
+
+        <!-- ===== STATUS INDICATORS + EVENT LOG (side by side) ===== -->
+        <div style="display:flex;gap:10px;">
+          <!-- Status Indicators -->
+          <div class="status-bar" style="flex:1.2;">
+            <div class="indicators">
+              <div class="ind-pill active">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="M8 1L3 9h3.5L6 15l5-8H7.5L8 1z" fill="#43A047"/></svg>
+                <span class="ind-label" style="color:#43A047">AC Normal</span>
+              </div>
+              <div class="ind-pill active">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><rect x="2" y="5" width="10" height="7" rx="1.5" stroke="#43A047" stroke-width="1.2" fill="none"/><rect x="12" y="7" width="2" height="3" rx="0.5" fill="#43A047"/><rect x="4" y="7" width="6" height="3" rx="0.5" fill="#43A047"/></svg>
+                <span class="ind-label" style="color:#43A047">Battery Normal</span>
+              </div>
+              <div class="ind-pill">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><rect x="2" y="5" width="10" height="7" rx="1.5" stroke="#9E9E9E" stroke-width="1.2" fill="none"/><rect x="12" y="7" width="2" height="3" rx="0.5" fill="#9E9E9E"/><rect x="4" y="7" width="6" height="3" rx="0.5" fill="#9E9E9E"/><path d="M8 9L8 6M8 10v1" stroke="#9E9E9E" stroke-width="1.2" fill="none"/></svg>
+                <span class="ind-label" style="color:#9E9E9E">Battery Bad</span>
+              </div>
+              <div class="ind-pill">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><path d="M2 12L8 4h3l-2 8" stroke="#9E9E9E" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M8 4h6l-2 8" stroke="#9E9E9E" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-dasharray="2 1.5"/></svg>
+                <span class="ind-label" style="color:#9E9E9E">Bypass Mode</span>
+              </div>
+              <div class="ind-pill">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="5" stroke="#9E9E9E" stroke-width="1.2" fill="none"/><path d="M8 5v4h2" stroke="#9E9E9E" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+                <span class="ind-label" style="color:#9E9E9E">UPS Testing</span>
+              </div>
+            </div>
+            <span class="protocol-badge proto-hid">HID-MegaUSB</span>
+          </div>
+        </div>
+
+        <!-- ===== EVENT LOG ===== -->
+        <div class="card">
+          <div class="card-title">Event Log</div>
+          <div class="log-lines">
+            <div class="log-line level-info"><span class="log-time">2026/06/26 10:32:15</span><span class="log-msg">UPS connected — HID device detected</span></div>
+            <div class="log-line level-info"><span class="log-time">2026/06/26 10:32:18</span><span class="log-msg">AC power restored — Normal operation</span></div>
+            <div class="log-line level-warning"><span class="log-time">2026/06/26 10:28:03</span><span class="log-msg">Load increase detected: 72% → 85%</span></div>
+            <div class="log-line level-info"><span class="log-time">2026/06/26 10:22:00</span><span class="log-msg">Battery charging — 82% capacity</span></div>
+            <div class="log-line level-critical"><span class="log-time">2026/06/26 10:15:30</span><span class="log-msg">Utility failure detected — switching to battery</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

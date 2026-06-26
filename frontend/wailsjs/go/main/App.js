@@ -6,6 +6,10 @@ export function AutoConnect() {
   return window['go']['main']['App']['AutoConnect']();
 }
 
+export function Ctx() {
+  return window['go']['main']['App']['Ctx']();
+}
+
 export function GetAlerts(arg1, arg2, arg3) {
   return window['go']['main']['App']['GetAlerts'](arg1, arg2, arg3);
 }

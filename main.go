@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"embed"
 	"log"
 
@@ -12,15 +13,20 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+const version = "1.0.0"
+
 func main() {
-	app := NewApp()
+	app := NewApp(version)
+
+	startTray(func() context.Context { return app.Ctx() })
 
 	err := wails.Run(&options.App{
-		Title:     "UPS Monitor",
-		Width:     1280,
-		Height:    960,
-		MinWidth:  1024,
-		MinHeight: 720,
+		Title:             "UPS Monitor",
+		Width:             1280,
+		Height:            960,
+		MinWidth:          1024,
+		MinHeight:         720,
+		HideWindowOnClose: true,
 		AssetServer: &assetserver.Options{
 			Assets: assets,
 		},

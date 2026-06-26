@@ -7,24 +7,6 @@
         <span class="meter-unit">{{ g.unit }}</span>
       </div>
     </div>
-
-    <!-- UPS Info cards (same style) -->
-    <div class="meter-card">
-      <div class="meter-label">Manufacturer</div>
-      <div class="meter-row"><span class="meter-value" style="color:#1565C0">{{ status?.manufacturer || '--' }}</span></div>
-    </div>
-    <div class="meter-card">
-      <div class="meter-label">Model</div>
-      <div class="meter-row"><span class="meter-value" style="color:#1565C0">{{ status?.model || '--' }}</span></div>
-    </div>
-    <div class="meter-card">
-      <div class="meter-label">Version</div>
-      <div class="meter-row"><span class="meter-value" style="color:#1565C0">{{ status?.version || '--' }}</span></div>
-    </div>
-    <div class="meter-card">
-      <div class="meter-label">UPS Type</div>
-      <div class="meter-row"><span class="meter-value" style="color:#1565C0">{{ status != null ? (status.upstype ? 'Online' : 'Standby') : '--' }}</span></div>
-    </div>
   </div>
 </template>
 
@@ -118,6 +100,7 @@ function fmt1(v: number): string {
   letter-spacing: 0.3px;
   margin-bottom: 6px;
   font-weight: 500;
+  white-space: nowrap;
 }
 .meter-row {
   display: flex;

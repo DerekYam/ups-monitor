@@ -30,7 +30,6 @@ const {
 } = useUPSData()
 
 onMounted(() => {
-  autoDetect()
   startPolling()
 })
 onUnmounted(() => stopPolling())

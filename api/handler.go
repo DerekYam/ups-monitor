@@ -3,7 +3,10 @@ package api
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"log"
+	"os"
+	"path/filepath"
 	"time"
 
 	"ups-monitor/driver/hid"
@@ -36,22 +39,44 @@ type Handler struct {
 	cancel       context.CancelFunc
 	protocolType string
 	autoDetected bool
+	version      string
+}
+
+// dbPath returns the platform-specific config directory path for the database.
+//   Windows: %APPDATA%/ups-monitor/ups_monitor.db
+//   Linux:   ~/.config/ups-monitor/ups_monitor.db
+//   macOS:   ~/Library/Application Support/ups-monitor/ups_monitor.db
+func dbPath() string {
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return "ups_monitor.db"
+	}
+	dir = filepath.Join(dir, "ups-monitor")
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return "ups_monitor.db"
+	}
+	return filepath.Join(dir, "ups_monitor.db")
 }
 
 func NewHandler() *Handler {
 	return &Handler{}
 }
 
-func (h *Handler) Startup(ctx context.Context) {
+func (h *Handler) Startup(ctx context.Context, version string) {
 	h.ctx, h.cancel = context.WithCancel(ctx)
+	h.version = version
 	// Open DB early so auto-detect and alerts can be recorded.
 	if h.db == nil {
-		db, err := repository.NewDB("ups_monitor.db")
+		db, err := repository.NewDB(dbPath())
 		if err != nil {
 			log.Printf("failed to open database: %v", err)
 			return
 		}
 		h.db = db
+	}
+	// Record application startup event.
+	if _, err := repository.InsertEvent(h.db, "info", "APP_START", fmt.Sprintf("Application started (version: %s)", h.version)); err != nil {
+		log.Printf("failed to record APP_START event: %v", err)
 	}
 	// Auto-detect UPS on startup.
 	_ = h.AutoConnect()
@@ -95,7 +120,7 @@ func (h *Handler) GetHistory(hours int) []protocol.UPSStatus {
 		return nil
 	}
 	since := time.Now().Add(-time.Duration(hours) * time.Hour)
-	snapshots, _ := repository.GetSnapshots(h.db, since)
+	snapshots, _ := repository.GetSnapshots(h.db, since, hours)
 	return snapshots
 }
 
@@ -116,7 +141,7 @@ func (h *Handler) GetAlerts(level string, page, pageSize int) *AlertPage {
 // It is idempotent: if already connected, it returns immediately.
 func (h *Handler) AutoConnect() error {
 	if h.db == nil {
-		db, err := repository.NewDB("ups_monitor.db")
+		db, err := repository.NewDB(dbPath())
 		if err != nil {
 			return err
 		}
@@ -133,20 +158,25 @@ func (h *Handler) AutoConnect() error {
 		return nil
 	}
 
-	// Close any previous failed attempt.
-	h.disconnectInternal()
-
+	// Try to open the device first. Only replace the existing poller after a
+	// successful open so that the current poller keeps counting consecutive
+	// communication failures and can reliably raise COMM_LOST again on the
+	// next USB disconnection. If open fails, the existing poller is left
+	// running so its failure counter is not reset.
 	d, err := hid.OpenUPS()
 	if err != nil {
 		log.Println("AutoConnect: no HID UPS detected")
 		return err
 	}
 
+	// Close any previous failed attempt only after we have a new handle.
+	h.disconnectInternal()
+
 	h.hidPoller = service.NewHIDPoller(d, h.db)
 	h.hidPoller.Start(h.ctx)
 	h.protocolType = "HID-MegaUSB"
 	h.autoDetected = true
-	repository.InsertAlert(h.db, "info", "AUTO_DETECT_HID_OK", "自动检测到 HID UPS 并连接")
+	repository.InsertEvent(h.db, "info", "AUTO_DETECT_HID_OK", "HID UPS auto-detected and connected")
 	log.Printf("AutoConnect: HID UPS connected (%s)", h.protocolType)
 	return nil
 }
@@ -176,6 +206,12 @@ func (h *Handler) disconnectInternal() {
 }
 
 func (h *Handler) Shutdown() {
+	// Record application shutdown event before closing resources.
+	if h.db != nil {
+		if _, err := repository.InsertEvent(h.db, "info", "APP_SHUTDOWN", "Application shutdown"); err != nil {
+			log.Printf("failed to record APP_SHUTDOWN event: %v", err)
+		}
+	}
 	if h.hidPoller != nil {
 		h.hidPoller.Stop()
 	}

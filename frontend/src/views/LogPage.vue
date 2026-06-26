@@ -1,7 +1,7 @@
 <template>
   <div class="log-page">
     <div class="log-header">
-      <h2>Alert History</h2>
+      <h2>Event Log</h2>
       <select v-model="filterLevel" @change="loadPage(1)">
         <option value="">All Levels</option>
         <option value="info">Info</option>

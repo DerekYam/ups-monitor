@@ -16,6 +16,7 @@ type Alerter struct {
 	lastAlertMap map[string]bool // code -> currently active
 	lastStatus   *protocol.UPSStatus
 	lastAvr      bool
+	lastCommFails int // last reported consecutive failure count for COMM_LOST
 }
 
 func NewAlerter(db *sql.DB) *Alerter {
@@ -30,14 +31,23 @@ func NewAlerter(db *sql.DB) *Alerter {
 func (a *Alerter) Evaluate(s *protocol.UPSStatus, connected bool, consecutiveFails int) {
 	if !connected || s == nil {
 		if consecutiveFails >= 3 {
-			a.raise("critical", "COMM_LOST", "UPS communication lost - 3 consecutive failures")
+			msg := fmt.Sprintf("UPS communication lost - %d consecutive failures", consecutiveFails)
+			if !a.lastAlertMap["COMM_LOST"] {
+				a.raise("critical", "COMM_LOST", msg)
+				a.lastCommFails = consecutiveFails
+			} else if consecutiveFails != a.lastCommFails {
+				// Update the active alert message as the failure count grows
+				a.updateAlert("COMM_LOST", msg)
+				a.lastCommFails = consecutiveFails
+			}
 		}
 		return
 	}
 
 	// Connection restored
-	if a.lastAlertMap["COMM_LOST"] {
+	if a.lastAlertMap["COMM_LOST"] || repository.HasActiveAlert(a.db, "COMM_LOST") {
 		a.clear("COMM_LOST", "UPS communication restored")
+		a.lastCommFails = 0
 	}
 
 	// Detect transitions against previous status
@@ -95,89 +105,89 @@ func (a *Alerter) Evaluate(s *protocol.UPSStatus, connected bool, consecutiveFai
 func (a *Alerter) detectTransitions(prev, cur *protocol.UPSStatus) {
 	// Utility power
 	if !prev.UtilityFail && cur.UtilityFail {
-		a.info("UTILITY_FAIL", "市电中断，切换至电池供电")
+		a.info("UTILITY_FAIL", "Utility power lost, running on battery")
 	}
 	if prev.UtilityFail && !cur.UtilityFail {
-		a.info("UTILITY_RESTORED", "市电恢复")
+		a.info("UTILITY_RESTORED", "Utility power restored")
 	}
 
 	// Bypass
 	if !prev.BypassActive && cur.BypassActive {
-		a.warn("BYPASS_ON", "UPS 进入旁路模式")
+		a.warn("BYPASS_ON", "UPS bypass mode active")
 	}
 	if prev.BypassActive && !cur.BypassActive {
-		a.info("BYPASS_OFF", "UPS 退出旁路模式")
+		a.info("BYPASS_OFF", "UPS bypass mode cleared")
 	}
 
 	// Self test
 	if !prev.TestInProgress && cur.TestInProgress {
-		a.info("TEST_START", "UPS 自检开始")
+		a.info("TEST_START", "UPS self-test started")
 	}
 	if prev.TestInProgress && !cur.TestInProgress {
-		a.info("TEST_END", "UPS 自检结束")
+		a.info("TEST_END", "UPS self-test ended")
 	}
 
 	// UPS fault (persistent alert also handled above, but log edge for clarity)
 	if !prev.UPSFailed && cur.UPSFailed {
-		a.critical("UPS_FAULT_EDGE", "UPS 硬件故障")
+		a.critical("UPS_FAULT_EDGE", "UPS hardware fault")
 	}
 	if prev.UPSFailed && !cur.UPSFailed {
-		a.info("UPS_FAULT_CLEARED", "UPS 故障清除")
+		a.info("UPS_FAULT_CLEARED", "UPS fault cleared")
 	}
 
 	// Battery low (persistent alert also handled above)
 	if !prev.BatteryLow && cur.BatteryLow {
-		a.critical("LOW_BATTERY_EDGE", "电池电压低")
+		a.critical("LOW_BATTERY_EDGE", "Battery voltage low")
 	}
 	if prev.BatteryLow && !cur.BatteryLow {
-		a.info("LOW_BATTERY_RESTORED", "电池电压恢复")
+		a.info("LOW_BATTERY_RESTORED", "Battery voltage restored")
 	}
 
 	// Shutdown active
 	if !prev.ShutdownActive && cur.ShutdownActive {
-		a.warn("SHUTDOWN_PENDING", "UPS 关机倒计时激活")
+		a.warn("SHUTDOWN_PENDING", "UPS shutdown countdown active")
 	}
 	if prev.ShutdownActive && !cur.ShutdownActive {
-		a.info("SHUTDOWN_CLEARED", "UPS 关机倒计时清除")
+		a.info("SHUTDOWN_CLEARED", "UPS shutdown countdown cleared")
 	}
 
 	// Beeper
 	if !prev.BeeperOn && cur.BeeperOn {
-		a.info("BEEPER_ON", "UPS 蜂鸣器开启")
+		a.info("BEEPER_ON", "UPS beeper on")
 	}
 	if prev.BeeperOn && !cur.BeeperOn {
-		a.info("BEEPER_OFF", "UPS 蜂鸣器关闭")
+		a.info("BEEPER_OFF", "UPS beeper off")
 	}
 
 	// Battery status
 	if prev.BatteryStatus != 2 && cur.BatteryStatus == 2 {
-		a.warn("BATTERY_DISCHARGING", "电池开始放电")
+		a.warn("BATTERY_DISCHARGING", "Battery discharging")
 	}
 	if prev.BatteryStatus == 2 && cur.BatteryStatus != 2 {
-		a.info("BATTERY_CHARGING", "电池开始充电")
+		a.info("BATTERY_CHARGING", "Battery charging")
 	}
 
 	// AVR heuristic: utility present and input/output differ significantly
 	curAvr := !cur.UtilityFail && math.Abs(cur.InputVoltage-cur.OutputVoltage) > 10
 	if !a.lastAvr && curAvr {
-		a.info("AVR_ACTIVE", fmt.Sprintf("UPS 稳压工作（推断）：输入 %.1fV，输出 %.1fV", cur.InputVoltage, cur.OutputVoltage))
+		a.info("AVR_ACTIVE", fmt.Sprintf("AVR active (inferred): input %.1fV, output %.1fV", cur.InputVoltage, cur.OutputVoltage))
 	}
 	if a.lastAvr && !curAvr {
-		a.info("AVR_INACTIVE", "UPS 退出稳压状态（推断）")
+		a.info("AVR_INACTIVE", "AVR inactive (inferred)")
 	}
 	a.lastAvr = curAvr
 }
 
 func (a *Alerter) info(code, message string) {
-	repository.InsertAlert(a.db, "info", code, message)
+	repository.InsertEvent(a.db, "info", code, message)
 }
 
 func (a *Alerter) warn(code, message string) {
-	repository.InsertAlert(a.db, "warning", code, message)
+	repository.InsertEvent(a.db, "warning", code, message)
 }
 
 func (a *Alerter) critical(code, message string) {
-	repository.InsertAlert(a.db, "critical", code, message)
+	repository.InsertEvent(a.db, "critical", code, message)
 }
 
 func (a *Alerter) raise(level, code, message string) {
@@ -201,5 +211,9 @@ func (a *Alerter) raise(level, code, message string) {
 func (a *Alerter) clear(code, message string) {
 	delete(a.lastAlertMap, code)
 	repository.ResolveAlert(a.db, code)
-	repository.InsertAlert(a.db, "info", code+"_RESTORED", message)
+	repository.InsertEvent(a.db, "info", code+"_RESTORED", message)
+}
+
+func (a *Alerter) updateAlert(code, message string) {
+	repository.UpdateAlertMessage(a.db, code, message)
 }

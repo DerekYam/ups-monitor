@@ -9,6 +9,7 @@ import (
 
 	"ups-monitor/driver/hid"
 	"ups-monitor/protocol"
+	"ups-monitor/repository"
 )
 
 type HIDPoller struct {
@@ -37,6 +38,18 @@ func NewHIDPoller(d hid.Driver, db *sql.DB) *HIDPoller {
 
 func (p *HIDPoller) Start(ctx context.Context) {
 	go func() {
+		// Resolve stale alerts from previous session
+		if p.db != nil {
+			active, err := repository.GetActiveAlerts(p.db)
+			if err == nil {
+				for _, a := range active {
+					repository.ResolveAlert(p.db, a.Code)
+				}
+			}
+		}
+
+		StartMaintenance(ctx, p.db)
+
 		// Initial poll
 		s, err := p.driver.Read()
 		if err != nil {
@@ -48,6 +61,7 @@ func (p *HIDPoller) Start(ctx context.Context) {
 			p.connected = true
 			p.consecutiveFails = 0
 			p.mu.Unlock()
+			p.recordSnapshot(s)
 			if p.alerter != nil {
 				p.alerter.Evaluate(s, true, 0)
 			}
@@ -89,8 +103,19 @@ func (p *HIDPoller) poll() {
 	p.consecutiveFails = 0
 	p.mu.Unlock()
 
+	p.recordSnapshot(s)
+
 	if p.alerter != nil {
 		p.alerter.Evaluate(s, true, 0)
+	}
+}
+
+func (p *HIDPoller) recordSnapshot(s *protocol.UPSStatus) {
+	if p.db == nil {
+		return
+	}
+	if err := repository.InsertSnapshot(p.db, s); err != nil {
+		log.Printf("failed to insert snapshot: %v", err)
 	}
 }
 
@@ -106,12 +131,12 @@ func (p *HIDPoller) recordFailure() {
 }
 
 func (p *HIDPoller) cleanup() {
-	p.stopOnce.Do(func() {
-		p.mu.Lock()
-		p.connected = false
-		p.mu.Unlock()
-		p.driver.Close()
-	})
+	p.mu.Lock()
+	p.connected = false
+	p.mu.Unlock()
+	// Driver.Close is idempotent, so it is safe to call even if cleanup is
+	// reached from multiple paths.
+	p.driver.Close()
 }
 
 func (p *HIDPoller) Stop() {

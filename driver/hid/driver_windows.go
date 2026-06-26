@@ -629,6 +629,7 @@ func (d *windowsDriver) readMegaUSBStatus() (*protocol.UPSStatus, error) {
 		hidLog("MegaUSB: parse error: %v", err)
 		return nil, nil
 	}
+	s.Timestamp = time.Now()
 
 	// Fill in static device/rated info that the Mega(USB) status string does not provide.
 	if s.Manufacturer == "" {
