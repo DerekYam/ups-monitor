@@ -48,6 +48,8 @@ export interface DashboardResponse {
   recentEvents: AlertEvent[]
   connected: boolean
   portName: string
+  protocolType: string
+  autoDetected: boolean
 }
 
 export interface AlertPage {

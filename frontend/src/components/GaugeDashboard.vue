@@ -28,13 +28,13 @@ const gauges = computed(() => {
     makeGauge('Input Voltage', s.inputVoltage, 'V', 0, 300, s.inputVoltage < 200 || s.inputVoltage > 260),
     makeGauge('Output Voltage', s.outputVoltage, 'V', 0, 300, s.outputVoltage < 200 || s.outputVoltage > 260),
     makeGauge('Input Frequency', s.inputFreq, 'Hz', 45, 65, s.inputFreq < 48 || s.inputFreq > 52),
-    makeGauge('Temperature', s.temperature, '°C', 0, 60, s.temperature > 40),
+    makeGauge('Temperature', s.temperature, '°C', 0, 60, s.temperature > 40, undefined, 'N/A'),
     makeGauge('Load %', s.loadPercent, '%', 0, 100, s.loadPercent > 80),
     makeGauge('Battery Capacity', s.capacity, '%', 0, 100, false, s.capacity < 30 ? (s.capacity < 15 ? '#f44336' : '#ff9800') : undefined),
   ]
 })
 
-function makeGauge(label: string, value: number, unit: string, min: number, max: number, alert: boolean, alertColor?: string) {
+function makeGauge(label: string, value: number, unit: string, min: number, max: number, alert: boolean, alertColor?: string, emptyLabel?: string) {
   const percent = Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100))
   let color = '#4fc3f7'
   if (alertColor) {
@@ -42,9 +42,12 @@ function makeGauge(label: string, value: number, unit: string, min: number, max:
   } else if (alert) {
     color = '#f44336'
   }
+  const displayValue = value != null
+    ? (value === 0 && emptyLabel ? emptyLabel : (Number.isInteger(value) ? value.toString() : value.toFixed(1)))
+    : '--'
   return {
     label, unit, percent, color,
-    value: value != null ? (Number.isInteger(value) ? value.toString() : value.toFixed(1)) : '--',
+    value: displayValue,
   }
 }
 </script>

@@ -3,21 +3,23 @@ package api
 import (
 	"context"
 	"database/sql"
+	"log"
 	"time"
 
 	"ups-monitor/driver/hid"
 	"ups-monitor/protocol"
 	"ups-monitor/repository"
-	"ups-monitor/serial"
 	"ups-monitor/service"
 )
 
 type DashboardResponse struct {
-	Status       *protocol.UPSStatus    `json:"status"`
+	Status       *protocol.UPSStatus     `json:"status"`
 	ActiveAlerts []repository.AlertEvent `json:"activeAlerts"`
 	RecentEvents []repository.AlertEvent `json:"recentEvents"`
-	Connected    bool                   `json:"connected"`
-	PortName     string                 `json:"portName"`
+	Connected    bool                    `json:"connected"`
+	PortName     string                  `json:"portName"`
+	ProtocolType string                  `json:"protocolType"`
+	AutoDetected bool                    `json:"autoDetected"`
 }
 
 type AlertPage struct {
@@ -28,11 +30,12 @@ type AlertPage struct {
 }
 
 type Handler struct {
-	ctx       context.Context
-	poller    *service.Poller
-	hidPoller *service.HIDPoller
-	db        *sql.DB
-	cancel    context.CancelFunc
+	ctx          context.Context
+	hidPoller    *service.HIDPoller
+	db           *sql.DB
+	cancel       context.CancelFunc
+	protocolType string
+	autoDetected bool
 }
 
 func NewHandler() *Handler {
@@ -41,7 +44,19 @@ func NewHandler() *Handler {
 
 func (h *Handler) Startup(ctx context.Context) {
 	h.ctx, h.cancel = context.WithCancel(ctx)
-	// DB and poller initialized by app, bound via SetPoller
+	// Open DB early so auto-detect and alerts can be recorded.
+	if h.db == nil {
+		db, err := repository.NewDB("ups_monitor.db")
+		if err != nil {
+			log.Printf("failed to open database: %v", err)
+			return
+		}
+		h.db = db
+	}
+	// Auto-detect UPS on startup.
+	_ = h.AutoConnect()
+	// Start background reconnect watchdog.
+	go h.reconnectLoop()
 }
 
 func (h *Handler) SetDB(db *sql.DB) {
@@ -56,7 +71,6 @@ func (h *Handler) GetDashboard() *DashboardResponse {
 	alerts, _ := repository.GetActiveAlerts(h.db)
 	events, _ := repository.GetRecentAlerts(h.db, 5)
 
-	// Try HID poller first, then serial poller
 	if h.hidPoller != nil {
 		return &DashboardResponse{
 			Status:       h.hidPoller.LatestStatus(),
@@ -64,20 +78,16 @@ func (h *Handler) GetDashboard() *DashboardResponse {
 			RecentEvents: events,
 			Connected:    h.hidPoller.Connected(),
 			PortName:     h.hidPoller.PortName(),
+			ProtocolType: h.protocolType,
+			AutoDetected: h.autoDetected,
 		}
 	}
 
-	if h.poller != nil {
-		return &DashboardResponse{
-			Status:       h.poller.LatestStatus(),
-			ActiveAlerts: alerts,
-			RecentEvents: events,
-			Connected:    h.poller.Connected(),
-			PortName:     h.poller.PortName(),
-		}
+	return &DashboardResponse{
+		Connected:    false,
+		ProtocolType: h.protocolType,
+		AutoDetected: h.autoDetected,
 	}
-
-	return &DashboardResponse{Connected: false}
 }
 
 func (h *Handler) GetHistory(hours int) []protocol.UPSStatus {
@@ -102,95 +112,72 @@ func (h *Handler) GetAlerts(level string, page, pageSize int) *AlertPage {
 	}
 }
 
-func (h *Handler) GetSerialPorts() []string {
-	ports, _ := serial.ListPorts()
-	if ports == nil {
-		return []string{}
-	}
-	return ports
-}
-
-func (h *Handler) Connect(port string, baud int) error {
-	if h.poller != nil {
-		h.poller.Stop()
-	}
-
-	sp := serial.New(port, baud)
-	if err := sp.Open(); err != nil {
-		return err
-	}
-
-	// Re-open DB if needed
+// AutoConnect detects and connects to the HID-MegaUSB UPS.
+// It is idempotent: if already connected, it returns immediately.
+func (h *Handler) AutoConnect() error {
 	if h.db == nil {
 		db, err := repository.NewDB("ups_monitor.db")
 		if err != nil {
-			sp.Close()
 			return err
 		}
 		h.db = db
 	}
 
-	// Create fresh context if previous was canceled
+	// Ensure fresh context.
 	if h.ctx.Err() != nil {
 		h.ctx, h.cancel = context.WithCancel(context.Background())
 	}
 
-	h.poller = service.NewPoller(sp, h.db, port)
-	h.poller.Start(h.ctx)
-	return nil
-}
+	// Already connected: nothing to do.
+	if h.hidPoller != nil && h.hidPoller.Connected() {
+		return nil
+	}
 
-func (h *Handler) Disconnect() error {
-	if h.hidPoller != nil {
-		h.hidPoller.Stop()
-		h.hidPoller = nil
-	}
-	if h.poller != nil {
-		h.poller.Stop()
-		h.poller = nil
-	}
-	return nil
-}
-
-func (h *Handler) ConnectHID() error {
-	// Stop any existing connection
-	if h.hidPoller != nil {
-		h.hidPoller.Stop()
-		h.hidPoller = nil
-	}
-	if h.poller != nil {
-		h.poller.Stop()
-		h.poller = nil
-	}
+	// Close any previous failed attempt.
+	h.disconnectInternal()
 
 	d, err := hid.OpenUPS()
 	if err != nil {
+		log.Println("AutoConnect: no HID UPS detected")
 		return err
 	}
 
-	// Re-open DB if needed
-	if h.db == nil {
-		db, err := repository.NewDB("ups_monitor.db")
-		if err != nil {
-			d.Close()
-			return err
-		}
-		h.db = db
-	}
-
-	// Create fresh context if previous was canceled
-	if h.ctx.Err() != nil {
-		h.ctx, h.cancel = context.WithCancel(context.Background())
-	}
-
-	h.hidPoller = service.NewHIDPoller(d)
+	h.hidPoller = service.NewHIDPoller(d, h.db)
 	h.hidPoller.Start(h.ctx)
+	h.protocolType = "HID-MegaUSB"
+	h.autoDetected = true
+	repository.InsertAlert(h.db, "info", "AUTO_DETECT_HID_OK", "自动检测到 HID UPS 并连接")
+	log.Printf("AutoConnect: HID UPS connected (%s)", h.protocolType)
 	return nil
 }
 
+// reconnectLoop watches the HID poller and retries AutoConnect when disconnected.
+func (h *Handler) reconnectLoop() {
+	ticker := time.NewTicker(10 * time.Second)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-h.ctx.Done():
+			return
+		case <-ticker.C:
+			if h.hidPoller == nil || !h.hidPoller.Connected() {
+				_ = h.AutoConnect()
+			}
+		}
+	}
+}
+
+func (h *Handler) disconnectInternal() {
+	if h.hidPoller != nil {
+		h.hidPoller.Stop()
+		h.hidPoller = nil
+	}
+	h.protocolType = ""
+}
+
 func (h *Handler) Shutdown() {
-	if h.poller != nil {
-		h.poller.Stop()
+	if h.hidPoller != nil {
+		h.hidPoller.Stop()
 	}
 	if h.cancel != nil {
 		h.cancel()

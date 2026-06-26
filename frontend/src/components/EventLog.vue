@@ -1,9 +1,9 @@
 <template>
   <div class="event-log">
-    <h3>事件日志 / Event Log</h3>
+    <h3>Event Log</h3>
     <div class="log-lines" ref="logContainer">
-      <div v-if="events.length === 0" class="log-empty">暂无事件 / No events recorded</div>
-      <div v-for="(ev, i) in sortedEvents" :key="i" class="log-line" :class="'level-' + ev.level">
+      <div v-if="events.length === 0" class="log-empty">No events recorded</div>
+      <div v-for="(ev, i) in displayEvents" :key="i" class="log-line" :class="'level-' + ev.level">
         <span class="log-time">{{ formatTime(ev.timestamp) }}</span>
         <span class="log-msg">{{ ev.message }}</span>
       </div>
@@ -12,21 +12,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, nextTick } from 'vue'
+import { computed } from 'vue'
 import type { AlertEvent } from '../types/ups'
 
 const props = defineProps<{ events: AlertEvent[] }>()
-const logContainer = ref<HTMLDivElement>()
 
-const sortedEvents = computed(() => {
-  return [...props.events].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
-})
-
-watch(() => props.events?.length, async () => {
-  await nextTick()
-  if (logContainer.value) {
-    logContainer.value.scrollTop = 0
-  }
+const displayEvents = computed(() => {
+  return [...props.events]
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .slice(0, 5)
 })
 
 function formatTime(ts: string): string {
@@ -57,15 +51,10 @@ function formatTime(ts: string): string {
   margin-bottom: 8px;
 }
 .log-lines {
-  max-height: 100px;
-  overflow-y: auto;
   font-family: 'Consolas', 'Courier New', monospace;
   font-size: 11px;
   line-height: 1.7;
 }
-.log-lines::-webkit-scrollbar { width: 4px; }
-.log-lines::-webkit-scrollbar-track { background: #F5F5F5; }
-.log-lines::-webkit-scrollbar-thumb { background: #E0E0E0; border-radius: 2px; }
 .log-empty {
   color: #BDBDBD;
   text-align: center;

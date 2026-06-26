@@ -1,51 +1,30 @@
 <template>
-  <div class="control-bar">
-    <!-- Status indicators -->
+  <div class="status-bar">
+    <!-- Status pills -->
     <div class="indicators">
-      <div class="ind-item" v-for="ind in indicators" :key="ind.label">
+      <div class="ind-pill" v-for="ind in indicators" :key="ind.label" :class="{ active: ind.active }">
         <svg class="ind-icon" viewBox="0 0 16 16" width="16" height="16">
           <component :is="ind.icon" :color="ind.color" />
         </svg>
-        <span class="ind-label" :style="{ color: ind.color }">{{ ind.label }}</span>
+        <span class="ind-label" :style="{ color: ind.active ? ind.color : '#9E9E9E' }">{{ ind.label }}</span>
       </div>
     </div>
 
-    <!-- Connect controls -->
-    <div class="connect-controls">
-      <button v-if="!connected" class="btn-hid" @click="onConnectHID">
-        🔌 Connect HID
-      </button>
-      <span class="port-label">COM:</span>
-      <select v-model="localPort" class="port-select">
-        <option value="">选择端口...</option>
-        <option v-for="p in ports" :key="p" :value="p">{{ p }}</option>
-      </select>
-      <button v-if="!connected" class="btn-connect" :disabled="!localPort" @click="onConnect">
-        连接 / Connect
-      </button>
-      <button v-else class="btn-disconnect" @click="onDisconnect">
-        断开 / Disconnect
-      </button>
-    </div>
+    <!-- Protocol badge -->
+    <span v-if="connected" class="protocol-badge proto-hid">
+      HID-MegaUSB
+    </span>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import type { UPSStatus } from '../types/ups'
 
 const props = defineProps<{
   status: UPSStatus | null
   connected: boolean
-  ports: string[]
 }>()
-const emit = defineEmits<{
-  (e: 'connect', payload: { port: string; baud: number }): void
-  (e: 'connect-hid'): void
-  (e: 'disconnect'): void
-}>()
-
-const localPort = ref('')
 
 const LightningIcon = {
   template: '<path d="M8 1L3 9h3.5L6 15l5-8H7.5L8 1z" :fill="color"/>',
@@ -71,53 +50,58 @@ const TestIcon = {
 const indicators = computed(() => {
   const s = props.status
   if (!s) return [
-    { label: 'AC Normal',   icon: LightningIcon,  color: '#E0E0E0' },
-    { label: 'Battery Ok',  icon: BatteryIcon,    color: '#E0E0E0' },
-    { label: 'Battery Bad', icon: BatteryWarnIcon, color: '#E0E0E0' },
-    { label: 'Bypass Mode', icon: BypassIcon,     color: '#E0E0E0' },
-    { label: 'UPS Test',    icon: TestIcon,       color: '#E0E0E0' },
+    { label: 'AC Normal',   icon: LightningIcon,  color: '#43A047', active: false },
+    { label: 'Battery Normal', icon: BatteryIcon, color: '#43A047', active: false },
+    { label: 'Battery Bad', icon: BatteryWarnIcon, color: '#E53935', active: false },
+    { label: 'Bypass Mode', icon: BypassIcon,     color: '#1E88E5', active: false },
+    { label: 'UPS Testing', icon: TestIcon,       color: '#FB8C00', active: false },
   ]
+  const acNormal = !s.utilityFail
+  const batteryNormal = !s.batteryLow && !s.upsFailed && s.batteryStatus !== 2
   return [
-    { label: 'AC Normal',   icon: LightningIcon,  color: !s.utilityFail ? '#43A047' : '#E0E0E0' },
-    { label: 'Battery Ok',  icon: BatteryIcon,    color: !s.batteryLow && !s.upsFailed && s.batteryStatus !== 2 ? '#43A047' : '#E0E0E0' },
-    { label: 'Battery Bad', icon: BatteryWarnIcon, color: s.batteryLow || s.upsFailed ? '#E53935' : '#E0E0E0' },
-    { label: 'Bypass Mode', icon: BypassIcon,     color: s.bypassActive ? '#1E88E5' : '#E0E0E0' },
-    { label: 'UPS Test',    icon: TestIcon,       color: s.testInProgress ? '#FB8C00' : '#E0E0E0' },
+    { label: 'AC Normal',      icon: LightningIcon,  color: '#43A047', active: acNormal },
+    { label: 'Battery Normal', icon: BatteryIcon,    color: '#43A047', active: batteryNormal },
+    { label: 'Battery Bad',    icon: BatteryWarnIcon, color: '#E53935', active: s.batteryLow || s.upsFailed },
+    { label: 'Bypass Mode',    icon: BypassIcon,     color: '#1E88E5', active: s.bypassActive },
+    { label: 'UPS Testing',    icon: TestIcon,       color: '#FB8C00', active: s.testInProgress },
   ]
 })
-
-function onConnect() {
-  if (!localPort.value) return
-  emit('connect', { port: localPort.value, baud: 2400 })
-}
-function onConnectHID() {
-  emit('connect-hid')
-}
-function onDisconnect() {
-  emit('disconnect')
-}
 </script>
 
 <style scoped>
-.control-bar {
+.status-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   background: #FFFFFF;
   border: 1px solid #E0E0E0;
   border-radius: 8px;
-  padding: 8px 16px;
+  padding: 8px 12px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
 .indicators {
   display: flex;
-  gap: 18px;
+  gap: 10px;
   align-items: center;
+  flex-wrap: wrap;
 }
-.ind-item {
+.ind-pill {
   display: flex;
   align-items: center;
   gap: 5px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: #FAFAFA;
+  border: 1px solid transparent;
+  opacity: 0.55;
+  transition: all 0.25s ease;
+}
+.ind-pill.active {
+  background: #FFFFFF;
+  border-color: currentColor;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.10);
+  opacity: 1;
+  transform: translateY(-1px);
 }
 .ind-icon {
   display: block;
@@ -125,63 +109,20 @@ function onDisconnect() {
 }
 .ind-label {
   font-size: 11px;
+  font-weight: 600;
   transition: color 0.3s;
   white-space: nowrap;
-  color: #757575;
 }
-.connect-controls {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-.port-label {
+.protocol-badge {
+  padding: 3px 10px;
+  border-radius: 10px;
   font-size: 11px;
-  color: #9E9E9E;
-}
-.port-select {
-  padding: 5px 8px;
-  background: #F5F5F5;
-  color: #424242;
-  border: 1px solid #E0E0E0;
-  border-radius: 4px;
-  font-size: 12px;
-  font-family: 'Segoe UI', Roboto, sans-serif;
-  cursor: pointer;
-}
-.port-select:focus {
-  outline: none;
-  border-color: #1565C0;
-}
-.btn-connect, .btn-disconnect {
-  padding: 5px 16px;
-  border: none;
-  border-radius: 4px;
-  font-size: 12px;
   font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s;
-  font-family: 'Segoe UI', Roboto, sans-serif;
+  white-space: nowrap;
 }
-.btn-connect {
-  background: #1565C0;
-  color: #FFFFFF;
-}
-.btn-connect:hover {
-  background: #0D47A1;
-  box-shadow: 0 2px 4px rgba(21,101,192,0.3);
-}
-.btn-connect:disabled {
-  background: #E0E0E0;
-  color: #9E9E9E;
-  cursor: default;
-  box-shadow: none;
-}
-.btn-disconnect {
-  background: #E53935;
-  color: #FFFFFF;
-}
-.btn-disconnect:hover {
-  background: #C62828;
-  box-shadow: 0 2px 4px rgba(229,57,53,0.3);
+.protocol-badge.proto-hid {
+  background: #F3E5F5;
+  color: #7B1FA2;
+  border: 1px solid #CE93D8;
 }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <div class="app-shell">
-    <TopHeader :events="recentEvents" :connected="connected" :portName="portName" />
+    <TopHeader :connected="connected" :portName="portName" :protocolType="protocolType" />
     <div class="app-body">
       <SidebarMenu />
       <main class="app-content">
@@ -10,10 +10,8 @@
           :recentEvents="recentEvents"
           :connected="connected"
           :portName="portName"
-          :ports="ports"
-          @connect="onConnect"
-          @connect-hid="onConnectHID"
-          @disconnect="onDisconnect"
+          :protocolType="protocolType"
+          :autoDetected="autoDetected"
         />
       </main>
     </div>
@@ -27,25 +25,15 @@ import SidebarMenu from './components/SidebarMenu.vue'
 import { useUPSData } from './composables/useUPSData'
 
 const {
-  status, activeAlerts, recentEvents, connected, portName, ports,
-  startPolling, stopPolling, connect, connectHID, disconnect, loadPorts,
+  status, activeAlerts, recentEvents, connected, portName, protocolType, autoDetected,
+  startPolling, stopPolling, autoDetect,
 } = useUPSData()
 
 onMounted(() => {
-  loadPorts()
+  autoDetect()
   startPolling()
 })
 onUnmounted(() => stopPolling())
-
-function onConnect(payload: { port: string; baud: number }) {
-  connect(payload.port, payload.baud)
-}
-function onConnectHID() {
-  connectHID()
-}
-function onDisconnect() {
-  disconnect()
-}
 </script>
 
 <style>
@@ -53,5 +41,5 @@ function onDisconnect() {
 body { font-family: 'Segoe UI', 'Roboto', sans-serif; background: #F5F5F5; color: #424242; }
 .app-shell { display: flex; flex-direction: column; height: 100vh; }
 .app-body { display: flex; flex: 1; overflow: hidden; }
-.app-content { flex: 1; overflow-y: auto; padding: 16px; }
+.app-content { flex: 1; overflow-y: auto; padding: 12px; }
 </style>

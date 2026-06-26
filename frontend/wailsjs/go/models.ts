@@ -42,6 +42,8 @@ export namespace api {
 	    recentEvents: repository.AlertEvent[];
 	    connected: boolean;
 	    portName: string;
+	    protocolType: string;
+	    autoDetected: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new DashboardResponse(source);
@@ -54,6 +56,8 @@ export namespace api {
 	        this.recentEvents = this.convertValues(source["recentEvents"], repository.AlertEvent);
 	        this.connected = source["connected"];
 	        this.portName = source["portName"];
+	        this.protocolType = source["protocolType"];
+	        this.autoDetected = source["autoDetected"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

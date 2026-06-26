@@ -3,13 +3,10 @@ interface Window {
   go: {
     main: {
       App: {
-        Connect(port: string, baud: number): Promise<void>
-        ConnectHID(): Promise<void>
-        Disconnect(): Promise<void>
         GetAlerts(level: string, page: number, pageSize: number): Promise<api.AlertPage>
         GetDashboard(): Promise<api.DashboardResponse>
         GetHistory(hours: number): Promise<any>
-        GetSerialPorts(): Promise<string[]>
+        AutoConnect(): Promise<void>
       }
     }
   }
@@ -29,6 +26,8 @@ declare namespace api {
     recentEvents: AlertEvent[]
     connected: boolean
     portName: string
+    protocolType: string
+    autoDetected: boolean
   }
 }
 

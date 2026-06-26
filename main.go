@@ -16,9 +16,11 @@ func main() {
 	app := NewApp()
 
 	err := wails.Run(&options.App{
-		Title:  "UPS Monitor",
-		Width:  1280,
-		Height: 800,
+		Title:     "UPS Monitor",
+		Width:     1280,
+		Height:    960,
+		MinWidth:  1024,
+		MinHeight: 720,
 		AssetServer: &assetserver.Options{
 			Assets: assets,
 		},

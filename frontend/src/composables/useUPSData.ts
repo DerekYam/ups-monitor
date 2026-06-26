@@ -7,10 +7,12 @@ export function useUPSData() {
   const recentEvents = ref<AlertEvent[]>([])
   const connected = ref(false)
   const portName = ref('')
-  const ports = ref<string[]>([])
+  const protocolType = ref('')
+  const autoDetected = ref(false)
   let timer: ReturnType<typeof setInterval> | null = null
 
   function startPolling() {
+    if (timer) return
     timer = setInterval(fetchDashboard, 3000)
     fetchDashboard()
   }
@@ -26,49 +28,26 @@ export function useUPSData() {
       activeAlerts.value = data.activeAlerts || []
       recentEvents.value = data.recentEvents || []
       connected.value = data.connected
-      portName.value = data.portName
+      portName.value = data.portName || ''
+      protocolType.value = data.protocolType || ''
+      autoDetected.value = data.autoDetected || false
     } catch (e) {
       console.error('GetDashboard error:', e)
     }
   }
 
-  async function loadPorts() {
+  async function autoDetect() {
     try {
-      ports.value = await window.go.main.App.GetSerialPorts()
-    } catch (e) {
-      console.error('GetSerialPorts error:', e)
-    }
-  }
-
-  async function connectHID() {
-    try {
-      await window.go.main.App.ConnectHID()
+      await window.go.main.App.AutoConnect()
       startPolling()
     } catch (e: any) {
-      console.error('ConnectHID error:', e)
-      window.alert('HID 连接失败:\n' + (e?.message || String(e)))
+      console.error('AutoConnect error:', e)
+      // Do not alert: the backend keeps retrying in the background.
     }
   }
 
-  async function connect(port: string, baud: number) {
-    try {
-      await window.go.main.App.Connect(port, baud)
-      startPolling()
-    } catch (e: any) {
-      console.error('Connect error:', e)
-      window.alert('串口连接失败:\n' + (e?.message || String(e)))
-    }
+  return {
+    status, activeAlerts, recentEvents, connected, portName, protocolType, autoDetected,
+    startPolling, stopPolling, autoDetect,
   }
-
-  async function disconnect() {
-    stopPolling()
-    try {
-      await window.go.main.App.Disconnect()
-      connected.value = false
-    } catch (e) {
-      console.error('Disconnect error:', e)
-    }
-  }
-
-  return { status, activeAlerts, recentEvents, connected, portName, ports, startPolling, stopPolling, connect, connectHID, disconnect, loadPorts }
 }
