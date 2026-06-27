@@ -69,7 +69,7 @@ func GetSnapshots(db *sql.DB, since time.Time, hours int) ([]protocol.UPSStatus,
 	} else {
 		query = fmt.Sprintf(`
 			SELECT
-				datetime((strftime('%%s', timestamp) / %d) * %d, 'unixepoch') as bucket,
+				(strftime('%%s', timestamp) / %d) * %d as bucket,
 				AVG(input_voltage), AVG(output_voltage), AVG(output_power),
 				AVG(load_percent), AVG(input_freq), AVG(battery_voltage), AVG(temperature), AVG(capacity),
 				MAX(utility_fail), MAX(battery_low), MAX(bypass_active), MAX(ups_failed),
@@ -101,16 +101,32 @@ func GetSnapshots(db *sql.DB, since time.Time, hours int) ([]protocol.UPSStatus,
 		var manufacturer, model, version string
 		var ratedVoltage, ratedFrequency, ratedBattVoltage, ratedCurrent, ratedPowerVA float64
 
-		if err := rows.Scan(&ts,
-			&inputVoltage, &outputVoltage, &outputPower, &loadPercent, &inputFreq,
-			&batteryVoltage, &temperature, &capacity,
-			&uf, &bl, &ba, &uf2, &tip, &sa, &bo,
-			&lineStatus, &batteryStatus, &isCharging,
-			&manufacturer, &model, &version,
-			&ratedVoltage, &ratedFrequency,
-			&ratedBattVoltage, &ratedCurrent, &ratedPowerVA,
-		); err != nil {
-			return nil, err
+		if window <= 0 {
+			if err := rows.Scan(&ts,
+				&inputVoltage, &outputVoltage, &outputPower, &loadPercent, &inputFreq,
+				&batteryVoltage, &temperature, &capacity,
+				&uf, &bl, &ba, &uf2, &tip, &sa, &bo,
+				&lineStatus, &batteryStatus, &isCharging,
+				&manufacturer, &model, &version,
+				&ratedVoltage, &ratedFrequency,
+				&ratedBattVoltage, &ratedCurrent, &ratedPowerVA,
+			); err != nil {
+				return nil, err
+			}
+		} else {
+			var bucket int64
+			if err := rows.Scan(&bucket,
+				&inputVoltage, &outputVoltage, &outputPower, &loadPercent, &inputFreq,
+				&batteryVoltage, &temperature, &capacity,
+				&uf, &bl, &ba, &uf2, &tip, &sa, &bo,
+				&lineStatus, &batteryStatus, &isCharging,
+				&manufacturer, &model, &version,
+				&ratedVoltage, &ratedFrequency,
+				&ratedBattVoltage, &ratedCurrent, &ratedPowerVA,
+			); err != nil {
+				return nil, err
+			}
+			ts = time.Unix(bucket, 0)
 		}
 
 		s.Timestamp = ts

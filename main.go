@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"embed"
+	"flag"
 	"log"
 
 	"github.com/wailsapp/wails/v2"
@@ -16,7 +17,10 @@ var assets embed.FS
 const version = "1.0.0"
 
 func main() {
-	app := NewApp(version)
+	minimized := flag.Bool("minimized", false, "Start with the main window hidden")
+	flag.Parse()
+
+	app := NewApp(version, *minimized)
 
 	startTray(func() context.Context { return app.Ctx() })
 

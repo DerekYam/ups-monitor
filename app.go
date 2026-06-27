@@ -3,24 +3,31 @@ package main
 import (
 	"context"
 	"ups-monitor/api"
+
+	wailsRuntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 type App struct {
-	ctx     context.Context
-	handler *api.Handler
-	version string
+	ctx       context.Context
+	handler   *api.Handler
+	version   string
+	minimized bool
 }
 
-func NewApp(version string) *App {
+func NewApp(version string, minimized bool) *App {
 	return &App{
-		handler: api.NewHandler(),
-		version: version,
+		handler:   api.NewHandler(),
+		version:   version,
+		minimized: minimized,
 	}
 }
 
 func (a *App) Startup(ctx context.Context) {
 	a.ctx = ctx
 	a.handler.Startup(ctx, a.version)
+	if a.minimized {
+		wailsRuntime.WindowHide(ctx)
+	}
 }
 
 func (a *App) Shutdown(ctx context.Context) {
